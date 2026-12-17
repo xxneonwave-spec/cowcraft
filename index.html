@@ -39,7 +39,7 @@
     .inv-cell { aspect-ratio: 1; background: #1e242e; border: 1px solid #334155; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: grab; position: relative; font-size: 1.35rem; }
     .inv-cell:hover { border-color: #94a3b8; background: #293241; }
     .inv-cell.drag-over { border-color: #38bdf8; background: #1e293b; transform: scale(1.05); }
-    .inv-qty { position: absolute; bottom: 2px; right: 5px; font-size: 0.7rem; font-weight: 800; color: #cbd5e1; pointer-events: none; }
+    .inv-qty { position: absolute; bottom: 2px; right: 4px; font-family: 'Consolas', 'Courier New', monospace; font-size: 10px; line-height: 1; font-weight: 700; color: #f8fafc; text-shadow: 0 1px 2px #000; pointer-events: none; }
     .item-desc-bar { background: #14181f; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; font-size: 0.84rem; color: #94a3b8; min-height: 36px; }
     .recipe-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 310px; overflow-y: auto; margin-bottom: 14px; text-align: left; }
     .recipe-card { background: #14181f; border: 1px solid #334155; border-radius: 10px; padding: 10px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
@@ -65,9 +65,9 @@
     .hb-slot { width: 48px; height: 48px; background: rgba(30, 36, 46, 0.9); border: 2px solid #334155; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; position: relative; cursor: pointer; }
     .hb-slot.selected { border-color: #f8fafc; background: #293241; transform: translateY(-2px); }
     .hb-slot.drag-over { border-color: #38bdf8; background: #1e293b; transform: scale(1.08); }
-    .hb-num { position: absolute; top: 2px; left: 5px; font-size: 0.65rem; color: #94a3b8; font-weight: 800; pointer-events: none; }
-    .hb-qty { position: absolute; bottom: 2px; right: 4px; font-size: 0.68rem; color: #e2e8f0; font-weight: 800; pointer-events: none; }
-    #dialogueBox { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: rgba(20, 24, 31, 0.94); backdrop-filter: blur(8px); border: 1px solid #64748b; border-radius: 14px; padding: 14px 20px; width: min(520px, 92vw); z-index: 25; display: flex; align-items: center; gap: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.8); }
+    .hb-num { position: absolute; top: 3px; left: 4px; font-family: 'Consolas', 'Courier New', monospace; font-size: 9px; line-height: 1; color: #94a3b8; font-weight: 700; pointer-events: none; }
+.hb-qty { position: absolute; bottom: 2px; right: 4px; font-family: 'Consolas', 'Courier New', monospace; font-size: 10px; line-height: 1; color: #f8fafc; font-weight: 700; text-shadow: 0 1px 2px #000; pointer-events: none; }
+#dialogueBox { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: rgba(20, 24, 31, 0.94); backdrop-filter: blur(8px); border: 1px solid #64748b; border-radius: 14px; padding: 14px 20px; width: min(520px, 92vw); z-index: 25; display: flex; align-items: center; gap: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.8); }
     .dlg-icon { font-size: 2rem; }
     .dlg-content { flex: 1; text-align: left; }
     .dlg-name { font-weight: 800; font-size: 0.88rem; color: #e2e8f0; margin-bottom: 3px; }
@@ -525,8 +525,8 @@ const slotDiv = document.createElement("div");
 slotDiv.className = "hb-slot" + (p.selectedHotbar === i ? " selected" : "");
 const itemId = p.hotbar.at(i), it = itemId ? ITEMS[itemId] : null;
 let qtyHtml = "";
-if (it && ["food", "placeable", "rocket"].includes(it.cat)) { const c = countItem(it.id); if (c > 0) qtyHtml = '' + c + ''; }
-slotDiv.innerHTML = '' + (i + 1) + '' + (it ? it.icon : "") + qtyHtml;
+if (it && ["food", "placeable", "rocket"].includes(it.cat)) { const c = countItem(it.id); if (c > 0) qtyHtml = '<span class="hb-qty">' + c + '</span>'; }
+slotDiv.innerHTML = '<span class="hb-num">' + (i + 1) + '</span>' + (it ? it.icon : "") + qtyHtml;
 slotDiv.onclick = () => { p.selectedHotbar = i; persistSave(); };
 slotDiv.ondragover = (e) => { e.preventDefault(); slotDiv.classList.add("drag-over"); };
 slotDiv.ondragleave = () => slotDiv.classList.remove("drag-over");
@@ -571,7 +571,7 @@ const entry = p.backpack.at(i);
 if (entry && ITEMS[entry.id]) {
 const it = ITEMS[entry.id];
 cell.draggable = true;
-cell.innerHTML = it.icon + (entry.qty > 1 ? '' + entry.qty + '' : '');
+cell.innerHTML = it.icon + (entry.qty > 1 ? '<span class="inv-qty">' + entry.qty + '</span>' : '');
 cell.onmouseenter = () => { document.getElementById("itemDescBar").textContent = it.name + " — " + it.desc; };
 cell.ondragstart = () => { draggedSlotIdx = i; };
 cell.onclick = () => handleBackpackClick(i);
@@ -639,7 +639,7 @@ const grid = document.getElementById("chestLootGrid"); grid.innerHTML = "";
 for (let i = 0; i < 8; i++) {
 const cell = document.createElement("div"); cell.className = "inv-cell"; const loot = activeChestRef.loot.at(i);
 if (loot) {
-cell.innerHTML = loot.id === "clover" ? '🍀' + loot.qty + '' : (ITEMS[loot.id] ? ITEMS[loot.id].icon + (loot.qty > 1 ? '' + loot.qty + '' : '') : '');
+cell.innerHTML = loot.id === "clover" ? '🍀<span class="inv-qty">' + loot.qty + '</span>' : (ITEMS[loot.id] ? ITEMS[loot.id].icon + (loot.qty > 1 ? '<span class="inv-qty">' + loot.qty + '</span>' : '') : '');
 cell.onclick = () => {
 if (loot.id === "clover") { getProfile().clovers += loot.qty; persistSave(); updateHudStats(); } else addItemToBackpack(loot.id, loot.qty);
 activeChestRef.loot.splice(i, 1); playSound("clover"); renderChestGrid();

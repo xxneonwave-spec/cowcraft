@@ -1,18 +1,17 @@
+<!-- DISCLAIMER: All code was by Gemini, none was added by me. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CowCraft</title>
-    <script>
+  <script>
     (function() {
       var s = document.createElement("script");
       s.src = "https://" + "unpkg.com" + "/peerjs@1.5.4/dist/peerjs.min.js";
       document.head.appendChild(s);
     })();
   </script>
-
-
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
     body, html { width: 100%; height: 100%; overflow: hidden; background: #14181f; color: #f1f5f9; }
@@ -66,8 +65,8 @@
     .hb-slot.selected { border-color: #f8fafc; background: #293241; transform: translateY(-2px); }
     .hb-slot.drag-over { border-color: #38bdf8; background: #1e293b; transform: scale(1.08); }
     .hb-num { position: absolute; top: 3px; left: 4px; font-family: 'Consolas', 'Courier New', monospace; font-size: 9px; line-height: 1; color: #94a3b8; font-weight: 700; pointer-events: none; }
-.hb-qty { position: absolute; bottom: 2px; right: 4px; font-family: 'Consolas', 'Courier New', monospace; font-size: 10px; line-height: 1; color: #f8fafc; font-weight: 700; text-shadow: 0 1px 2px #000; pointer-events: none; }
-#dialogueBox { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: rgba(20, 24, 31, 0.94); backdrop-filter: blur(8px); border: 1px solid #64748b; border-radius: 14px; padding: 14px 20px; width: min(520px, 92vw); z-index: 25; display: flex; align-items: center; gap: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.8); }
+    .hb-qty { position: absolute; bottom: 2px; right: 4px; font-family: 'Consolas', 'Courier New', monospace; font-size: 10px; line-height: 1; color: #f8fafc; font-weight: 700; text-shadow: 0 1px 2px #000; pointer-events: none; }
+    #dialogueBox { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: rgba(20, 24, 31, 0.94); backdrop-filter: blur(8px); border: 1px solid #64748b; border-radius: 14px; padding: 14px 20px; width: min(520px, 92vw); z-index: 25; display: flex; align-items: center; gap: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.8); }
     .dlg-icon { font-size: 2rem; }
     .dlg-content { flex: 1; text-align: left; }
     .dlg-name { font-weight: 800; font-size: 0.88rem; color: #e2e8f0; margin-bottom: 3px; }
@@ -82,6 +81,7 @@
     <div class="glass-badge">🍀 <span id="hudClovers">0</span></div>
     <div class="glass-badge" id="hudZoneBadge">🏔️ Foothills</div>
     <div class="glass-badge" id="hudTimeBadge">☀️ Day</div>
+    <div class="glass-badge hidden" id="hudOxygenBadge" style="color:#7dd3fc;">🫧 <span id="hudOxygen">100%</span></div>
     <div class="glass-badge hidden" id="hudMpBadge" style="color:#38bdf8; border-color:#38bdf8;">🌐 Co-op</div>
     <div class="glass-badge hidden" id="hudPetBadge">🐾 Squad</div>
     <div class="glass-badge hidden" id="hudJetpackBadge" style="color:#7dd3fc;">🚀 <span id="hudFuel">100%</span></div>
@@ -95,87 +95,265 @@
   <div id="hotbarDock" class="hidden"></div>
   <div id="dialogueBox" class="hidden">
     <div class="dlg-icon" id="dlgIcon">🧗</div>
-    <div class="dlg-content"><div class="dlg-name" id="dlgName">Mountaineer</div><div class="dlg-text" id="dlgText">Watch your step!</div></div>
-    <button class="dlg-close" onclick="closeDialogue()">[F / Esc]</button>
-  </div>
-  <div id="titleScreen" class="screen-overlay">
-    <div class="game-logo">COWCRAFT</div>
-    <div class="game-sub" id="titleWorldLabel">Mount Moo</div>
-    <div class="profile-pill"><span>👤 <span id="activeProfileName">Dr. Cowwy</span></span><span>🍀 <span id="titleClovers">0</span></span><button onclick="openModal('profileModal')">Profile</button></div>
-    <div class="menu-stack">
-      <button class="menu-btn primary" onclick="startExpedition(false)">CLIMB SOLO</button>
-      <button class="menu-btn mp" onclick="openModal('multiplayerModal')">🌐 MULTIPLAYER</button>
-      <button class="menu-btn" onclick="openModal('worldModal')">Mountains</button>
-      <button class="menu-btn" onclick="openModal('settingsModal')">Settings</button>
-    </div>
-  </div>
-  <div id="multiplayerModal" class="screen-overlay hidden">
-    <div class="panel" style="max-width:460px;">
-      <h2>🌐 Online Co-op (Room Code)</h2>
-      <p style="color:#94a3b8; font-size:0.84rem; margin-bottom:14px;">Host a room and share your 4-letter code with a friend, or enter their code to join.</p>
-      <div class="stat-box" style="flex-direction:column; gap:8px;">
-        <span style="font-size:0.78rem; color:#94a3b8;">YOUR ROOM CODE</span>
-        <div style="display:flex; justify-content:center; align-items:center; gap:10px;"><strong id="mpRoomCodeDisplay" style="font-size:1.5rem; letter-spacing:3px; color:#38bdf8;">----</strong><button class="toggle-btn" onclick="copyRoomCode()">Copy</button></div>
-        <span id="mpStatusLabel" style="font-size:0.8rem; color:#cbd5e1;">Click Host World to generate a code</span>
-      </div>
-      <button class="menu-btn primary" style="width:100%; margin-bottom:12px;" onclick="hostMultiplayerRoom()">Host World</button>
-      <div class="input-row"><input type="text" id="joinCodeInput" maxlength="8" placeholder="Enter friend code..." /><button class="toggle-btn" style="background:#0284c7;" onclick="joinMultiplayerRoom()">Join</button></div>
-      <button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Back</button>
-    </div>
-  </div>
-  <div id="backpackModal" class="screen-overlay hidden">
-    <div class="panel">
-      <h2>Backpack & Crafting</h2>
-      <div class="inv-layout">
-        <div class="equip-col">
-          <div style="font-size:0.74rem; color:#94a3b8; font-weight:800;">GEAR (Drag or Click)</div>
-          <div class="equip-slot" id="slotArmor" onclick="unequipSlot('armor')"></div>
-          <div class="equip-slot" id="slotBoots" onclick="unequipSlot('boots')"></div>
-          <div style="font-size:0.74rem; color:#94a3b8; font-weight:800; margin-top:4px;">POCKET CRAFT</div>
-          <div class="equip-slot filled" onclick="craftRecipe('crafting_table')" style="justify-content:space-between;"><span>🪜 Crafting Table</span><span style="font-size:0.74rem; color:#94a3b8;">4🪵</span></div>
-          <div class="equip-slot filled" onclick="craftRecipe('stick')" style="justify-content:space-between;"><span>🥢 4 Sticks</span><span style="font-size:0.74rem; color:#94a3b8;">2🪵</span></div>
-        </div>
-        <div class="inv-grid" id="backpackGrid"></div>
-      </div>
-      <div class="item-desc-bar" id="itemDescBar">Drag items to rearrange slots, drop into the Hotbar below, or click to equip!</div>
-      <button class="menu-btn" style="width:100%; padding:10px;" onclick="toggleBackpack()">Close (E)</button>
-    </div>
-  </div>
-  <div id="chestModal" class="screen-overlay hidden">
-    <div class="panel" style="max-width:460px;">
-      <h2>🧰 Chest</h2>
-      <p style="color:#94a3b8; font-size:0.84rem; margin-bottom:12px;">Click items to move into your Backpack</p>
-      <div class="inv-grid" id="chestLootGrid" style="grid-template-columns: repeat(4, 1fr); margin-bottom:14px;"></div>
-      <div style="display:flex; gap:8px;"><button class="menu-btn primary" style="flex:1; padding:10px;" onclick="takeAllChest()">Take All</button><button class="menu-btn" style="flex:1; padding:10px;" onclick="closeModals()">Close</button></div>
-    </div>
-  </div>
-  <div id="craftingModal" class="screen-overlay hidden">
-    <div class="panel"><h2>🪜 Crafting Table</h2><p style="color:#94a3b8; font-size:0.84rem; margin-bottom:12px;">Craft Tools, Weapons & Cabin Kits</p><div class="recipe-grid" id="craftingRecipeGrid"></div><button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Close Table</button></div>
-  </div>
-  <div id="shopModal" class="screen-overlay hidden">
-    <div class="panel"><h2 id="shopTitle">Basecamp Outfitter</h2><p style="color:#94a3b8; margin-bottom:14px;">Clovers: <strong id="shopClovers" style="color:#e2e8f0;">0</strong></p><div class="grid-3" id="shopGrid"></div><button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Leave</button></div>
-  </div>
-  <div id="pauseScreen" class="screen-overlay hidden">
-    <div class="panel" style="max-width:340px;"><h2>Paused</h2><div class="menu-stack" style="width:100%;"><button class="menu-btn primary" onclick="togglePause()">Resume</button><button class="menu-btn" onclick="respawnBasecamp(); togglePause();">Return to Shelter</button><button class="menu-btn" onclick="openModal('settingsModal')">Settings</button><button class="menu-btn" onclick="exitToTitle()">Title Screen</button></div></div>
-  </div>
-  <div id="victoryScreen" class="screen-overlay hidden">
-    <div class="panel" style="max-width:420px;">
-      <div style="font-size:2.8rem; margin-bottom:6px;">🪐👑🐮</div><h2 id="victoryTitle">Cosmos Conquered</h2><p id="victorySub" style="color:#94a3b8; margin-bottom:16px;">Cosmic Bull Emperor defeated.</p>
-      <div class="stat-box"><div class="stat-item"><span>TIME</span><strong id="vicTime">0.0s</strong></div><div class="stat-item"><span>BEST</span><strong id="vicBest">0.0s</strong></div><div class="stat-item"><span>REWARD</span><strong id="vicReward">+40 🍀</strong></div></div>
-      <div class="menu-stack" style="width:100%;"><button class="menu-btn primary" onclick="startExpedition(false)">New Expedition</button><button class="menu-btn" onclick="exitToTitle()">Title Screen</button></div>
-    </div>
-  </div>
-  <div id="profileModal" class="screen-overlay hidden">
-    <div class="panel"><h2>Profiles</h2><div class="grid-3" id="profileGrid"></div><div class="input-row"><input type="text" id="newProfileInput" maxlength="14" placeholder="Profile name..." style="text-transform:none;" /><button class="toggle-btn" onclick="createProfile()">Create</button></div><button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Done</button></div>
-  </div>
-  <div id="worldModal" class="screen-overlay hidden">
-    <div class="panel"><h2>Select Mountain</h2><p style="color:#94a3b8; margin-bottom:14px;">Clovers: <strong id="worldModalClovers" style="color:#e2e8f0;">0</strong></p><div class="grid-3" id="worldGrid"></div><button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Done</button></div>
-  </div>
-  <div id="settingsModal" class="screen-overlay hidden">
-    <div class="panel" style="max-width:420px;"><h2>Settings</h2><div class="setting-row"><span>Dynamic Music</span><button class="toggle-btn" id="setMusicBtn" onclick="toggleSetting('music')">ON</button></div><div class="setting-row"><span>Sound Effects</span><button class="toggle-btn" id="setSoundBtn" onclick="toggleSetting('sound')">ON</button></div><div class="setting-row"><span>Screen Shake</span><button class="toggle-btn" id="setShakeBtn" onclick="toggleSetting('shake')">ON</button></div><div class="setting-row"><span>Ghost Shadow</span><button class="toggle-btn" id="setGhostBtn" onclick="toggleSetting('ghost')">ON</button></div><div class="setting-row"><span>Timer</span><button class="toggle-btn" id="setTimerBtn" onclick="toggleSetting('timer')">ON</button></div><button class="menu-btn" style="width:100%; padding:10px; margin-top:8px;" onclick="closeModals()">Close</button></div>
-  </div>
-    <script>
-    const canvas = document.getElementById("gameCanvas");
+<!-- DISCLAIMER: All code was by Gemini, none was added by me. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CowCraft</title>
+  <script>
+    (function() {
+      var s = document.createElement("script");
+      s.src = "https://" + "unpkg.com" + "/peerjs@1.5.4/dist/peerjs.min.js";
+      document.head.appendChild(s);
+    })();
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #14181f; color: #f1f5f9; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    .screen-overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; background: radial-gradient(circle at center, rgba(20, 24, 31, 0.55), rgba(12, 15, 20, 0.9)); padding: 20px; }
+    .hidden { display: none !important; }
+    .game-logo { font-size: clamp(2.6rem, 6vw, 4.4rem); font-weight: 900; letter-spacing: 3px; color: #e2e8f0; text-shadow: 0 6px 28px rgba(0, 0, 0, 0.85); margin-bottom: 6px; }
+    .game-sub { color: #94a3b8; font-size: 1rem; font-weight: 600; margin-bottom: 18px; }
+    .profile-pill { background: rgba(30, 36, 46, 0.9); border: 1px solid #475569; padding: 8px 18px; border-radius: 999px; display: flex; align-items: center; gap: 12px; margin-bottom: 20px; font-weight: 700; font-size: 0.92rem; }
+    .profile-pill button { background: #334155; color: #f8fafc; border: 1px solid #64748b; padding: 4px 12px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 0.8rem; }
+    .menu-stack { display: flex; flex-direction: column; gap: 10px; width: 280px; }
+    .menu-btn { background: rgba(30, 36, 46, 0.92); color: #f1f5f9; border: 1px solid #475569; padding: 12px 18px; border-radius: 12px; font-size: 0.96rem; font-weight: 700; cursor: pointer; transition: transform 0.12s, border-color 0.15s, background 0.15s; }
+    .menu-btn:hover { transform: translateY(-2px); border-color: #94a3b8; background: #293241; }
+    .menu-btn.primary { background: #e2e8f0; color: #0f172a; border-color: #ffffff; font-size: 1.06rem; font-weight: 800; }
+    .menu-btn.mp { background: #0c4a6e; border-color: #38bdf8; color: #e0f2fe; }
+    .panel { background: #1e242e; border: 1px solid #475569; border-radius: 18px; padding: 22px; width: 100%; max-width: 640px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,0.85); }
+    .panel h2 { color: #f1f5f9; font-size: 1.4rem; margin-bottom: 12px; }
+    .inv-layout { display: grid; grid-template-columns: 185px 1fr; gap: 14px; margin-bottom: 12px; text-align: left; }
+    .equip-col { background: #14181f; border: 1px solid #334155; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .equip-slot { background: #1e242e; border: 1px dashed #475569; border-radius: 8px; padding: 7px; display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 42px; }
+    .equip-slot.filled { border-style: solid; border-color: #94a3b8; }
+    .equip-slot.drag-over { border-color: #38bdf8; background: #1e293b; }
+    .inv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; background: #14181f; border: 1px solid #334155; border-radius: 12px; padding: 10px; align-content: start; }
+    .inv-cell { aspect-ratio: 1; background: #1e242e; border: 1px solid #334155; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: grab; position: relative; font-size: 1.35rem; }
+    .inv-cell:hover { border-color: #94a3b8; background: #293241; }
+    .inv-cell.drag-over { border-color: #38bdf8; background: #1e293b; transform: scale(1.05); }
+    .inv-qty { position: absolute; bottom: 2px; right: 4px; font-family: 'Consolas', 'Courier New', monospace; font-size: 10px; line-height: 1; font-weight: 700; color: #f8fafc; text-shadow: 0 1px 2px #000; pointer-events: none; }
+    .item-desc-bar { background: #14181f; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; margin-bottom: 12px; font-size: 0.84rem; color: #94a3b8; min-height: 36px; }
+    .recipe-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 310px; overflow-y: auto; margin-bottom: 14px; text-align: left; }
+    .recipe-card { background: #14181f; border: 1px solid #334155; border-radius: 10px; padding: 10px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+    .recipe-card:hover { border-color: #94a3b8; background: #242c38; }
+    .recipe-card.disabled { opacity: 0.45; cursor: not-allowed; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .card { background: #14181f; border: 1px solid #334155; border-radius: 12px; padding: 12px 8px; cursor: pointer; }
+    .card:hover { border-color: #94a3b8; }
+    .card.active { border-color: #e2e8f0; background: #262e3b; }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; background: #14181f; padding: 12px 16px; border-radius: 10px; margin-bottom: 10px; font-weight: 700; }
+    .toggle-btn { background: #475569; color: #fff; border: none; padding: 6px 14px; border-radius: 8px; font-weight: 800; cursor: pointer; }
+    .toggle-btn.off { background: #1e242e; color: #64748b; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .input-row input { flex: 1; background: #14181f; border: 1px solid #334155; color: #fff; padding: 10px 14px; border-radius: 8px; font-weight: 700; outline: none; text-transform: uppercase; }
+    .stat-box { background: #14181f; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 16px; display: flex; justify-content: space-around; }
+    .stat-item span { display: block; font-size: 0.76rem; color: #94a3b8; }
+    .stat-item strong { font-size: 1.2rem; color: #f1f5f9; }
+    #gameHud { position: fixed; top: 14px; left: 14px; display: flex; gap: 8px; z-index: 10; pointer-events: none; flex-wrap: wrap; }
+    .glass-badge { background: rgba(20, 24, 31, 0.68); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.1); padding: 6px 11px; border-radius: 10px; font-weight: 700; font-size: 0.84rem; display: flex; align-items: center; gap: 6px; color: #cbd5e1; }
+    .top-right-btns { position: fixed; top: 14px; right: 44px; z-index: 15; display: flex; gap: 6px; }
+    .hud-btn { background: rgba(20, 24, 31, 0.68); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; padding: 6px 11px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    #hotbarDock { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(20, 24, 31, 0.85); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.18); padding: 6px; border-radius: 12px; z-index: 30; }
+    .hb-slot { width: 48px; height: 48px; background: rgba(30, 36, 46, 0.9); border: 2px solid #334155; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; position: relative; cursor: pointer; }
+    .hb-slot.selected { border-color: #f8fafc; background: #293241; transform: translateY(-2px); }
+    .hb-slot.drag-over { border-color: #38bdf8; background: #1e293b; transform: scale(1.08); }
+    .hb-num { position: absolute; top: 3px; left: 4px; font-family: 'Consolas', 'Courier New', monospace; font-size: 9px; line-height: 1; color: #94a3b8; font-weight: 700; pointer-events: none; }
+    .hb-qty { position: absolute; bottom: 2px; right: 4px; font-family: 'Consolas', 'Courier New', monospace; font-size: 10px; line-height: 1; color: #f8fafc; font-weight: 700; text-shadow: 0 1px 2px #000; pointer-events: none; }
+    #dialogueBox { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: rgba(20, 24, 31, 0.94); backdrop-filter: blur(8px); border: 1px solid #64748b; border-radius: 14px; padding: 14px 20px; width: min(520px, 92vw); z-index: 25; display: flex; align-items: center; gap: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.8); }
+    .dlg-icon { font-size: 2rem; }
+    .dlg-content { flex: 1; text-align: left; }
+    .dlg-name { font-weight: 800; font-size: 0.88rem; color: #e2e8f0; margin-bottom: 3px; }
+    .dlg-text { font-size: 0.86rem; color: #cbd5e1; line-height: 1.35; }
+    .dlg-close { background: #334155; color: #f8fafc; border: 1px solid #475569; padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+  <div id="uiRoot"></div>
+  <script>
+    (function buildDOM() {
+      const tag = (t, attrs, kids) => {
+        const el = document.createElement(t);
+        if (attrs) Object.entries(attrs).forEach(([k, v]) => {
+          if (k === "class") el.className = v;
+          else if (k === "text") el.textContent = v;
+          else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+          else el.setAttribute(k, v);
+        });
+        if (kids) kids.forEach((c) => { if (c) el.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+        return el;
+      };
+      const root = document.getElementById("uiRoot");
+      root.append(
+        tag("div", { id: "gameHud", class: "hidden" }, [
+          tag("div", { class: "glass-badge", id: "hudHearts", text: "❤️❤️❤️" }),
+          tag("div", { class: "glass-badge" }, ["🍀 ", tag("span", { id: "hudClovers", text: "0" })]),
+          tag("div", { class: "glass-badge", id: "hudZoneBadge", text: "🏔️ Foothills" }),
+          tag("div", { class: "glass-badge", id: "hudTimeBadge", text: "☀️ Day" }),
+          tag("div", { class: "glass-badge hidden", id: "hudOxygenBadge", style: "color:#7dd3fc;" }, ["🫧 ", tag("span", { id: "hudOxygen", text: "100%" })]),
+tag("div", { class: "glass-badge hidden", id: "hudMpBadge", style: "color:#38bdf8; border-color:#38bdf8;", text: "🌐 Co-op" }),
+tag("div", { class: "glass-badge hidden", id: "hudPetBadge", text: "🐾 Squad" }),
+tag("div", { class: "glass-badge hidden", id: "hudJetpackBadge", style: "color:#7dd3fc;" }, ["🚀 ", tag("span", { id: "hudFuel", text: "100%" })]),
+tag("div", { class: "glass-badge", id: "hudTimerBadge" }, ["⏱️ ", tag("span", { id: "hudTimer", text: "0.0s" })])
+]),
+tag("div", { class: "top-right-btns hidden", id: "topRightBtns" }, [
+tag("button", { class: "hud-btn", text: "💬 [T]", onclick: () => triggerQuickEmote() }),
+tag("button", { class: "hud-btn", text: "🎒 [E]", onclick: () => toggleBackpack() }),
+tag("button", { class: "hud-btn", text: "⏸️", onclick: () => togglePause() })
+]),
+tag("div", { id: "hotbarDock", class: "hidden" }),
+tag("div", { id: "dialogueBox", class: "hidden" }, [
+tag("div", { class: "dlg-icon", id: "dlgIcon", text: "🧗" }),
+tag("div", { class: "dlg-content" }, [
+tag("div", { class: "dlg-name", id: "dlgName", text: "Mountaineer" }),
+tag("div", { class: "dlg-text", id: "dlgText", text: "Watch your step!" })
+]),
+tag("button", { class: "dlg-close", text: "[F / Esc]", onclick: () => closeDialogue() })
+]),
+tag("div", { id: "titleScreen", class: "screen-overlay" }, [
+tag("div", { class: "game-logo", text: "COWCRAFT" }),
+tag("div", { class: "game-sub", id: "titleWorldLabel", text: "Mount Moo" }),
+tag("div", { class: "profile-pill" }, [
+tag("span", {}, ["👤 ", tag("span", { id: "activeProfileName", text: "Dr. Cowwy" })]),
+tag("span", {}, ["🍀 ", tag("span", { id: "titleClovers", text: "0" })]),
+tag("button", { text: "Profile", onclick: () => openModal("profileModal") })
+]),
+tag("div", { class: "menu-stack" }, [
+tag("button", { class: "menu-btn primary", text: "CLIMB SOLO", onclick: () => startExpedition(false) }),
+tag("button", { class: "menu-btn mp", text: "🌐 MULTIPLAYER", onclick: () => openModal("multiplayerModal") }),
+tag("button", { class: "menu-btn", text: "Mountains", onclick: () => openModal("worldModal") }),
+tag("button", { class: "menu-btn", text: "Settings", onclick: () => openModal("settingsModal") })
+])
+]),
+tag("div", { id: "multiplayerModal", class: "screen-overlay hidden" }, [
+tag("div", { class: "panel", style: "max-width:460px;" }, [
+tag("h2", { text: "🌐 Online Co-op (Room Code)" }),
+tag("p", { style: "color:#94a3b8; font-size:0.84rem; margin-bottom:14px;", text: "Host a room and share your code with a friend, or enter their code to join." }),
+tag("div", { class: "stat-box", style: "flex-direction:column; gap:8px;" }, [
+tag("span", { style: "font-size:0.78rem; color:#94a3b8;", text: "YOUR ROOM CODE" }),
+tag("div", { style: "display:flex; justify-content:center; align-items:center; gap:10px;" }, [
+tag("strong", { id: "mpRoomCodeDisplay", style: "font-size:1.5rem; letter-spacing:3px; color:#38bdf8;", text: "----" }),
+tag("button", { class: "toggle-btn", text: "Copy", onclick: () => copyRoomCode() })
+]),
+tag("span", { id: "mpStatusLabel", style: "font-size:0.8rem; color:#cbd5e1;", text: "Click Host World to generate a code" })
+]),
+tag("button", { class: "menu-btn primary", style: "width:100%; margin-bottom:12px;", text: "Host World", onclick: () => hostMultiplayerRoom() }),
+tag("div", { class: "input-row" }, [
+tag("input", { type: "text", id: "joinCodeInput", maxlength: "8", placeholder: "Enter friend code..." }),
+tag("button", { class: "toggle-btn", style: "background:#0284c7;", text: "Join", onclick: () => joinMultiplayerRoom() })
+]),
+tag("button", { class: "menu-btn", style: "width:100%; padding:10px;", text: "Back", onclick: () => closeModals() })
+])
+]),
+tag("div", { id: "backpackModal", class: "screen-overlay hidden" }, [
+tag("div", { class: "panel" }, [
+tag("h2", { text: "Backpack & Crafting" }),
+tag("div", { class: "inv-layout" }, [
+tag("div", { class: "equip-col" }, [
+tag("div", { style: "font-size:0.74rem; color:#94a3b8; font-weight:800;", text: "GEAR (Drag or Click)" }),
+tag("div", { class: "equip-slot", id: "slotArmor", onclick: () => unequipSlot("armor") }),
+tag("div", { class: "equip-slot", id: "slotBoots", onclick: () => unequipSlot("boots") }),
+tag("div", { style: "font-size:0.74rem; color:#94a3b8; font-weight:800; margin-top:4px;", text: "POCKET CRAFT" }),
+tag("div", { class: "equip-slot filled", style: "justify-content:space-between;", onclick: () => craftRecipe("crafting_table") }, [tag("span", { text: "🪜 Crafting Table" }), tag("span", { style: "font-size:0.74rem; color:#94a3b8;", text: "4🪵" })]),
+tag("div", { class: "equip-slot filled", style: "justify-content:space-between;", onclick: () => craftRecipe("stick") }, [tag("span", { text: "🥢 4 Sticks" }), tag("span", { style: "font-size:0.74rem; color:#94a3b8;", text: "2🪵" })])
+]),
+tag("div", { class: "inv-grid", id: "backpackGrid" })
+]),
+tag("div", { class: "item-desc-bar", id: "itemDescBar", text: "Drag items to rearrange slots, drop into the Hotbar below, or click to equip!" }),
+tag("button", { class: "menu-btn", style: "width:100%; padding:10px;", text: "Close (E)", onclick: () => toggleBackpack() })
+])
+]),
+tag("div", { id: "chestModal", class: "screen-overlay hidden" }, [
+tag("div", { class: "panel", style: "max-width:460px;" }, [
+tag("h2", { text: "🧰 Chest" }),
+tag("p", { style: "color:#94a3b8; font-size:0.84rem; margin-bottom:12px;", text: "Click items to move into your Backpack" }),
+tag("div", { class: "inv-grid", id: "chestLootGrid", style: "grid-template-columns: repeat(4, 1fr); margin-bottom:14px;" }),
+tag("div", { style: "display:flex; gap:8px;" }, [
+tag("button", { class: "menu-btn primary", style: "flex:1; padding:10px;", text: "Take All", onclick: () => takeAllChest() }),
+tag("button", { class: "menu-btn", style: "flex:1; padding:10px;", text: "Close", onclick: () => closeModals() })
+])
+])
+]),
+tag("div", { id: "craftingModal", class: "screen-overlay hidden" }, [
+tag("div", { class: "panel" }, [
+tag("h2", { text: "🪜 Crafting Table" }),
+tag("p", { style: "color:#94a3b8; font-size:0.84rem; margin-bottom:12px;", text: "Craft Tools, Weapons, Grappling Hook & Diving Helm" }),
+tag("div", { class: "recipe-grid", id: "craftingRecipeGrid" }),
+tag("button", { class: "menu-btn", style: "width:100%; padding:10px;", text: "Close Table", onclick: () => closeModals() })
+])
+]),
+tag("div", { id: "shopModal", class: "screen-overlay hidden" }, [
+tag("div", { class: "panel" }, [
+tag("h2", { id: "shopTitle", text: "Basecamp Outfitter" }),
+tag("p", { style: "color:#94a3b8; margin-bottom:14px;" }, ["Clovers: ", tag("strong", { id: "shopClovers", style: "color:#e2e8f0;", text: "0" })]),
+tag("div", { class: "grid-3", id: "shopGrid" }),
+tag("button", { class: "menu-btn", style: "width:100%; padding:10px;", text: "Leave", onclick: () => closeModals() })
+])
+]),
+tag("div", { id: "pauseScreen", class: "screen-overlay hidden" }, [
+tag("div", { class: "panel", style: "max-width:340px;" }, [
+tag("h2", { text: "Paused" }),
+tag("div", { class: "menu-stack", style: "width:100%;" }, [
+tag("button", { class: "menu-btn primary", text: "Resume", onclick: () => togglePause() }),
+tag("button", { class: "menu-btn", text: "Return to Shelter", onclick: () => { respawnBasecamp(); togglePause(); } }),
+tag("button", { class: "menu-btn", text: "Settings", onclick: () => openModal("settingsModal") }),
+tag("button", { class: "menu-btn", text: "Title Screen", onclick: () => exitToTitle() })
+])
+])
+]),
+tag("div", { id: "victoryScreen", class: "screen-overlay hidden" }, [
+tag("div", { class: "panel", style: "max-width:420px;" }, [
+tag("div", { style: "font-size:2.8rem; margin-bottom:6px;", text: "🪐👑🐮" }),
+tag("h2", { id: "victoryTitle", text: "Cosmos Conquered" }),
+tag("p", { id: "victorySub", style: "color:#94a3b8; margin-bottom:16px;", text: "Cosmic Bull Emperor defeated." }),
+tag("div", { class: "stat-box" }, [
+tag("div", { class: "stat-item" }, [tag("span", { text: "TIME" }), tag("strong", { id: "vicTime", text: "0.0s" })]),
+tag("div", { class: "stat-item" }, [tag("span", { text: "BEST" }), tag("strong", { id: "vicBest", text: "0.0s" })]),
+tag("div", { class: "stat-item" }, [tag("span", { text: "REWARD" }), tag("strong", { id: "vicReward", text: "+40 🍀" })])
+]),
+tag("div", { class: "menu-stack", style: "width:100%;" }, [
+tag("button", { class: "menu-btn primary", text: "New Expedition", onclick: () => startExpedition(false) }),
+tag("button", { class: "menu-btn", text: "Title Screen", onclick: () => exitToTitle() })
+])
+])
+]),
+tag("div", { id: "profileModal", class: "screen-overlay hidden" }, [
+tag("div", { class: "panel" }, [
+tag("h2", { text: "Profiles" }),
+tag("div", { class: "grid-3", id: "profileGrid" }),
+tag("div", { class: "input-row" }, [
+tag("input", { type: "text", id: "newProfileInput", maxlength: "14", placeholder: "Profile name...", style: "text-transform:none;" }),
+tag("button", { class: "toggle-btn", text: "Create", onclick: () => createProfile() })
+]),
+tag("button", { class: "menu-btn", style: "width:100%; padding:10px;", text: "Done", onclick: () => closeModals() })
+])
+]),
+tag("div", { id: "worldModal", class: "screen-overlay hidden" }, [
+tag("div", { class: "panel" }, [
+tag("h2", { text: "Select Mountain" }),
+tag("p", { style: "color:#94a3b8; margin-bottom:14px;" }, ["Clovers: ", tag("strong", { id: "worldModalClovers", style: "color:#e2e8f0;", text: "0" })]),
+tag("div", { class: "grid-3", id: "worldGrid" }),
+tag("button", { class: "menu-btn", style: "width:100%; padding:10px;", text: "Done", onclick: () => closeModals() })
+])
+]),
+tag("div", { id: "settingsModal", class: "screen-overlay hidden" }, [
+tag("div", { class: "panel", style: "max-width:420px;" }, [
+tag("h2", { text: "Settings" }),
+tag("div", { class: "setting-row" }, [tag("span", { text: "Dynamic Music" }), tag("button", { class: "toggle-btn", id: "setMusicBtn", text: "ON", onclick: () => toggleSetting("music") })]),
+tag("div", { class: "setting-row" }, [tag("span", { text: "Sound Effects" }), tag("button", { class: "toggle-btn", id: "setSoundBtn", text: "ON", onclick: () => toggleSetting("sound") })]),
+tag("div", { class: "setting-row" }, [tag("span", { text: "Screen Shake" }), tag("button", { class: "toggle-btn", id: "setShakeBtn", text: "ON", onclick: () => toggleSetting("shake") })]),
+tag("div", { class: "setting-row" }, [tag("span", { text: "Ghost Shadow" }), tag("button", { class: "toggle-btn", id: "setGhostBtn", text: "ON", onclick: () => toggleSetting("ghost") })]),
+tag("div", { class: "setting-row" }, [tag("span", { text: "Timer" }), tag("button", { class: "toggle-btn", id: "setTimerBtn", text: "ON", onclick: () => toggleSetting("timer") })]),
+tag("button", { class: "menu-btn", style: "width:100%; padding:10px; margin-top:8px;", text: "Close", onclick: () => closeModals() })
+])
+])
+);
+})();
+        const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
     function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
     window.addEventListener("resize", resizeCanvas);
@@ -190,9 +368,12 @@
       magma_core: { id: "magma_core", name: "Magma Core", icon: "🌋", cat: "mat", desc: "Mined in the Molten Core below the quarry." },
       moon_cheese: { id: "moon_cheese", name: "Star-Cheese Ore", icon: "🧀", cat: "mat", desc: "Cosmic ore mined in Outer Space." },
       star_sapphire: { id: "star_sapphire", name: "Star-Sapphire", icon: "💠", cat: "mat", desc: "Sky-Canopy gem for Mythic Pasture Forge." },
+      abyss_pearl: { id: "abyss_pearl", name: "Abyssal Pearl", icon: "🔮", cat: "mat", desc: "Luminous pearl from the Deep-Sea Abyss." },
+      cloud_feather: { id: "cloud_feather", name: "Storm Roc Feather", icon: "🪶", cat: "mat", desc: "Dropped by the Sky-Island Storm Roc." },
       clover_seeds: { id: "clover_seeds", name: "Golden Clover Seeds", icon: "🌱", cat: "seed", desc: "Plant in tilled Secret Pasture soil [F] for +4 Golden Clovers!" },
       crafting_table: { id: "crafting_table", name: "Crafting Table", icon: "🪜", cat: "placeable", hotbar: true, desc: "Right-Click / C to place." },
       cabin_kit: { id: "cabin_kit", name: "Mountain Cabin Kit", icon: "🏠", cat: "placeable", hotbar: true, desc: "Right-Click / C to place an enterable Cabin." },
+      grappling_hook: { id: "grappling_hook", name: "Grappling Hook", icon: "🪝", cat: "hook", hotbar: true, desc: "Right-Click / C: Fire hook to swing & pull to ledges!" },
       space_rocket: { id: "space_rocket", name: "Space Rocket", icon: "🚀", cat: "rocket", hotbar: true, desc: "Reusable! Right-Click / C to travel between Earth & Outer Space!" },
       wood_sword: { id: "wood_sword", name: "Wooden Sword", icon: "🗡️", cat: "weapon", hotbar: true, dmg: 2, reach: 56, desc: "Melee [Z]: 2 DMG." },
       stone_sword: { id: "stone_sword", name: "Stone Sword", icon: "⚔️", cat: "weapon", hotbar: true, dmg: 3, reach: 62, desc: "Melee [Z]: 3 DMG." },
@@ -200,6 +381,7 @@
       diamond_sword: { id: "diamond_sword", name: "Diamond Blade", icon: "💠", cat: "weapon", hotbar: true, dmg: 8, reach: 74, desc: "Melee [Z]: 8 DMG." },
       magma_cleaver: { id: "magma_cleaver", name: "Magma Cleaver", icon: "🪓", cat: "weapon", hotbar: true, dmg: 11, reach: 78, desc: "Core Melee [Z]: 11 DMG." },
       cosmic_blade: { id: "cosmic_blade", name: "Star-Cheese Saber", icon: "🌟", cat: "weapon", hotbar: true, dmg: 12, reach: 82, desc: "Cosmic Melee [Z]: 12 DMG." },
+      trident_blade: { id: "trident_blade", name: "Kraken Trident", icon: "🔱", cat: "weapon", hotbar: true, dmg: 14, reach: 86, desc: "Abyssal Melee [Z]: 14 DMG." },
       sunfire_sword: { id: "sunfire_sword", name: "Sunfire Greatsword", icon: "🔥", cat: "weapon", hotbar: true, dmg: 15, reach: 88, fireWave: true, desc: "Mythic [Z]: 15 DMG + fireball wave!" },
       wood_pick: { id: "wood_pick", name: "Wooden Pickaxe", icon: "⛏️", cat: "pickaxe", hotbar: true, minePower: 1, dmg: 1, desc: "Mines Stone veins [Z]." },
       stone_pick: { id: "stone_pick", name: "Stone Pickaxe", icon: "🔨", cat: "pickaxe", hotbar: true, minePower: 2, dmg: 2, desc: "Mines Stone & Iron [Z]." },
@@ -209,6 +391,7 @@
       lightning_horn: { id: "lightning_horn", name: "Lightning Horn", icon: "⚡", cat: "ranged", dmg: 3, speed: 18, cd: 26, piercing: true, color: "#7dd3fc", desc: "Ranged [X]: Piercing 3 DMG." },
       stormcaller_bow: { id: "stormcaller_bow", name: "Stormcaller Bow", icon: "🏹", cat: "ranged", dmg: 4, speed: 17, cd: 20, spread: true, color: "#facc15", desc: "Mythic Ranged [X]: 3-arrow spread (4 DMG each)!" },
       leather_vest: { id: "leather_vest", name: "Hide Armor", icon: "🦺", slot: "armor", def: 1, desc: "+1 Shield Heart." },
+      diving_helmet: { id: "diving_helmet", name: "Abyssal Diving Helm", icon: "🤿", slot: "armor", def: 2, dive: true, desc: "+2 Shield Hearts & Infinite Underwater Breathing!" },
       glacier_plate: { id: "glacier_plate", name: "Permafrost Plate", icon: "🛡️", slot: "armor", def: 3, desc: "+3 Shield Hearts." },
       spring_boots: { id: "spring_boots", name: "Spring Hooves", icon: "👢", slot: "boots", jumpBonus: 1.5, desc: "Higher jump & faster Dash." },
       milk_jetpack: { id: "milk_jetpack", name: "Milk Jetpack", icon: "🎒", slot: "boots", jetpack: true, jumpBonus: 1.2, desc: "Hold Space/Up in mid-air to fly to Outer Space!" },
@@ -221,6 +404,8 @@
       { id: "stick", out: "stick", qty: 4, cost: { wood: 2 } },
       { id: "crafting_table", out: "crafting_table", qty: 1, cost: { wood: 4 } },
       { id: "cabin_kit", out: "cabin_kit", qty: 1, cost: { wood: 6, cobble: 2 } },
+      { id: "grappling_hook", out: "grappling_hook", qty: 1, cost: { iron_ore: 2, stick: 2 } },
+      { id: "diving_helmet", out: "diving_helmet", qty: 1, cost: { iron_ore: 3, diamond: 1 } },
       { id: "wood_sword", out: "wood_sword", qty: 1, cost: { wood: 2, stick: 1 } },
       { id: "wood_pick", out: "wood_pick", qty: 1, cost: { wood: 3, stick: 2 } },
       { id: "stone_sword", out: "stone_sword", qty: 1, cost: { cobble: 2, stick: 1 } },
@@ -231,6 +416,7 @@
       { id: "diamond_pick", out: "diamond_pick", qty: 1, cost: { diamond: 3, stick: 2 } },
       { id: "magma_cleaver", out: "magma_cleaver", qty: 1, cost: { magma_core: 2, iron_ore: 1 } },
       { id: "cosmic_blade", out: "cosmic_blade", qty: 1, cost: { moon_cheese: 2, diamond: 1 } },
+      { id: "trident_blade", out: "trident_blade", qty: 1, cost: { abyss_pearl: 2, diamond: 1 } },
       { id: "sunfire_sword", out: "sunfire_sword", qty: 1, cost: { star_sapphire: 1, diamond: 1 } },
       { id: "stormcaller_bow", out: "stormcaller_bow", qty: 1, cost: { star_sapphire: 1, stick: 3 } }
     ];
@@ -244,7 +430,7 @@
       { itemId: "glacier_plate", cost: 20 }, { itemId: "heart_crystal", cost: 20 }, { itemId: "healing_milk", cost: 3 }
     ];
 
-    const STORAGE_KEY = "cowcraft_save_v20";
+    const STORAGE_KEY = "cowcraft_save_v21";
     let saveData = {
       activeId: "p1",
       settings: { music: true, sound: true, shake: true, timer: true, ghost: true },
@@ -267,30 +453,30 @@
       if (!p.backpack) p.backpack = new Array(15).fill(null);
       while (p.backpack.length < 15) p.backpack.push(null);
       if (!p.maxHearts) p.maxHearts = 3;
-      if (!p.bestGhost) p.bestGhost = new Array();
-      if (!p.trophies) p.trophies = new Array();
-      if (!p.savedPets) p.savedPets = new Array();
-      if (!p.savedCabins) p.savedCabins = new Array();
-      return p;
-    }
-    function awardTrophy(id, icon, name) {
-      const p = getProfile();
-      if (!p.trophies.some((t) => t.id === id)) { p.trophies.push({ id, icon, name }); persistSave(); }
-    }
-    function syncPetsToProfile() {
-      const p = getProfile();
-      p.savedPets = companions.map((c) => ({ type: c.type, name: c.name, icon: c.icon, evolved: Boolean(c.evolved) }));
-      persistSave();
-    }
-    function syncCabinsToProfile() {
-      const p = getProfile();
-      p.savedCabins = cabins.map((c) => ({ x: c.x, y: c.y, loc: c.loc }));
-      persistSave();
-    }
-    function countItem(id) { let t = 0; for (const b of getProfile().backpack) if (b && b.id === id) t += b.qty; return t; }
-    function consumeItem(id, qty) {
-      const p = getProfile(); let rem = qty;
-      for (let i = p.backpack.length - 1; i >= 0 && rem > 0; i--) {
+if (!p.bestGhost) p.bestGhost = new Array();
+if (!p.trophies) p.trophies = new Array();
+if (!p.savedPets) p.savedPets = new Array();
+if (!p.savedCabins) p.savedCabins = new Array();
+return p;
+}
+function awardTrophy(id, icon, name) {
+const p = getProfile();
+if (!p.trophies.some((t) => t.id === id)) { p.trophies.push({ id, icon, name }); persistSave(); }
+}
+function syncPetsToProfile() {
+const p = getProfile();
+p.savedPets = companions.map((c) => ({ type: c.type, name: c.name, icon: c.icon, evolved: Boolean(c.evolved) }));
+persistSave();
+}
+function syncCabinsToProfile() {
+const p = getProfile();
+p.savedCabins = cabins.map((c) => ({ x: c.x, y: c.y, loc: c.loc }));
+persistSave();
+}
+function countItem(id) { let t = 0; for (const b of getProfile().backpack) if (b && b.id === id) t += b.qty; return t; }
+function consumeItem(id, qty) {
+const p = getProfile(); let rem = qty;
+for (let i = p.backpack.length - 1; i >= 0 && rem > 0; i--) {
 const slot = p.backpack.at(i);
 if (slot && slot.id === id) { const take = Math.min(slot.qty, rem); slot.qty -= take; rem -= take; if (slot.qty <= 0) p.backpack.splice(i, 1, null); }
 }
@@ -327,6 +513,8 @@ else if (data.type === "boss_dmg") {
 if (data.target === "mountain" && boss && !boss.defeated) damageBoss(data.dmg, true);
 if (data.target === "space" && spaceBoss && !spaceBoss.defeated) damageSpaceBoss(data.dmg, true);
 if (data.target === "core" && coreBoss && !coreBoss.defeated) damageCoreBoss(data.dmg, true);
+if (data.target === "sky" && skyBoss && !skyBoss.defeated) damageSkyBoss(data.dmg, true);
+if (data.target === "abyss" && abyssBoss && !abyssBoss.defeated) damageAbyssBoss(data.dmg, true);
 }
 });
 conn.on("close", () => { remotePlayer = null; document.getElementById("hudMpBadge").classList.add("hidden"); openDialogue("🌐", "Co-op Disconnected", "Your friend left the session.", 0); });
@@ -363,7 +551,8 @@ if (currentLocation === "secret_meadow" || currentLocation === "cabin_interior")
 if (currentLocation === "mountain" && boss && boss.active && !boss.defeated) return "boss";
 if (currentLocation === "cave" && activeCave && activeCave.miniBoss && !activeCave.miniBoss.defeated) return "boss";
 if (currentLocation === "core" && coreBoss && !coreBoss.defeated && player && player.y >= CORE_BOTTOM_Y - 180) return "boss";
-if (currentLocation === "space") return (spaceBoss && !spaceBoss.defeated && player && player.y <= SPACE_TOP_Y + 140) ? "boss" : "space";
+if (currentLocation === "abyss" && abyssBoss && !abyssBoss.defeated && player && player.y >= 1880) return "boss";
+if (currentLocation === "space" || currentLocation === "abyss") return (spaceBoss && !spaceBoss.defeated && player && player.y <= SPACE_TOP_Y + 140) ? "boss" : "space";
 return "normal";
 }
 function playKick(now) {
@@ -525,8 +714,8 @@ const slotDiv = document.createElement("div");
 slotDiv.className = "hb-slot" + (p.selectedHotbar === i ? " selected" : "");
 const itemId = p.hotbar.at(i), it = itemId ? ITEMS[itemId] : null;
 let qtyHtml = "";
-if (it && ["food", "placeable", "rocket"].includes(it.cat)) { const c = countItem(it.id); if (c > 0) qtyHtml = '<span class="hb-qty">' + c + '</span>'; }
-slotDiv.innerHTML = '<span class="hb-num">' + (i + 1) + '</span>' + (it ? it.icon : "") + qtyHtml;
+if (it && ["food", "placeable", "rocket"].includes(it.cat)) { const c = countItem(it.id); if (c > 0) qtyHtml = '' + c + ''; }
+slotDiv.innerHTML = '' + (i + 1) + '' + (it ? it.icon : "") + qtyHtml;
 slotDiv.onclick = () => { p.selectedHotbar = i; persistSave(); };
 slotDiv.ondragover = (e) => { e.preventDefault(); slotDiv.classList.add("drag-over"); };
 slotDiv.ondragleave = () => slotDiv.classList.remove("drag-over");
@@ -571,7 +760,7 @@ const entry = p.backpack.at(i);
 if (entry && ITEMS[entry.id]) {
 const it = ITEMS[entry.id];
 cell.draggable = true;
-cell.innerHTML = it.icon + (entry.qty > 1 ? '<span class="inv-qty">' + entry.qty + '</span>' : '');
+cell.innerHTML = it.icon + (entry.qty > 1 ? '' + entry.qty + '' : '');
 cell.onmouseenter = () => { document.getElementById("itemDescBar").textContent = it.name + " — " + it.desc; };
 cell.ondragstart = () => { draggedSlotIdx = i; };
 cell.onclick = () => handleBackpackClick(i);
@@ -639,7 +828,7 @@ const grid = document.getElementById("chestLootGrid"); grid.innerHTML = "";
 for (let i = 0; i < 8; i++) {
 const cell = document.createElement("div"); cell.className = "inv-cell"; const loot = activeChestRef.loot.at(i);
 if (loot) {
-cell.innerHTML = loot.id === "clover" ? '🍀<span class="inv-qty">' + loot.qty + '</span>' : (ITEMS[loot.id] ? ITEMS[loot.id].icon + (loot.qty > 1 ? '<span class="inv-qty">' + loot.qty + '</span>' : '') : '');
+cell.innerHTML = loot.id === "clover" ? '🍀' + loot.qty + '' : (ITEMS[loot.id] ? ITEMS[loot.id].icon + (loot.qty > 1 ? '' + loot.qty + '' : '') : '');
 cell.onclick = () => {
 if (loot.id === "clover") { getProfile().clovers += loot.qty; persistSave(); updateHudStats(); } else addItemToBackpack(loot.id, loot.qty);
 activeChestRef.loot.splice(i, 1); playSound("clover"); renderChestGrid();
@@ -709,13 +898,17 @@ const btn = document.getElementById("set" + k.charAt(0).toUpperCase() + k.slice(
 if (btn) { btn.textContent = saveData.settings[k] ? "ON" : "OFF"; btn.classList.toggle("off", !saveData.settings[k]); }
 });
 }
-          const SUMMIT_Y = -4800, STRATOSPHERE_Y = -5750, SPACE_TOP_Y = -2400, CORE_BOTTOM_Y = 2200;
+        const SUMMIT_Y = -4800, STRATOSPHERE_Y = -5750, SPACE_TOP_Y = -2400, CORE_BOTTOM_Y = 2200, ABYSS_BOTTOM_Y = 2050;
     const FOOTHILLS_MIN_X = -1500, FOOTHILLS_MAX_X = 2500;
     let player, mountainLayers, rockLedges, steamVents, lasers, chests, npcs, climbers, rivalClimbers, cavePortals, placedTables, cabins, enemies, projectiles, enemyShots, clovers, particles, boss;
     let foothillTrees = new Array(), foothillOres = new Array(), foothillRuins = new Array(), foothillHerds = new Array(), foothillClovers = new Array(), moonbloomClovers = new Array(), mapStones = new Array(), mineShaft = null;
     let wildAnimals = new Array(), companions = new Array(), mountedPetIdx = -1;
     let spaceCamps = new Array(), spaceLedges = new Array(), spaceOres = new Array(), spaceEnemies = new Array(), spaceClovers = new Array(), spaceBoss = null;
     let coreLedges = new Array(), coreOres = new Array(), coreEnemies = new Array(), coreClovers = new Array(), coreCamps = new Array(), coreBoss = null;
+    let skyIslands = new Array(), skyChests = new Array(), skyClovers = new Array(), skyBoss = null;
+    let abyssLedges = new Array(), abyssPearls = new Array(), abyssEnemies = new Array(), abyssClovers = new Array(), abyssBubbles = new Array(), abyssBoss = null;
+    let grapple = { active: false, x: 0, y: 0, vx: 0, vy: 0, latched: false };
+    let oxygenLevel = 100, cabinPlanterGrowth = 0, cabinPortalIndex = 0;
     let currentLocation = "mountain", activeCave = null, secretMeadow = null, savedMountainPos = { x: 0, y: 0 }, cabinReturnPos = { x: 0, y: 0, loc: "mountain" };
     let currentGhost = new Array(), ghostIdx = 0, beltTick = 0, healTick = 0, jetSoundTick = 0;
     let cameraX = 0, cameraY = 0, activeCamp = null, startTime = 0, elapsedTime = 0, won = false;
@@ -774,7 +967,7 @@ if (btn) { btn.textContent = saveData.settings[k] ? "ON" : "OFF"; btn.classList.
       ["gameHud", "topRightBtns", "hotbarDock"].forEach((id) => document.getElementById(id).classList.remove("hidden"));
       document.getElementById("hudMpBadge").classList.toggle("hidden", !isCoop);
       screenState = "playing"; currentLocation = "mountain"; activeCave = null; secretMeadow = null;
-      placedTables = new Array();
+      placedTables = new Array(); grapple = { active: false, x: 0, y: 0, vx: 0, vy: 0, latched: false };
       const prof = getProfile();
       const cx = canvas.width / 2;
       cabins = (prof.savedCabins || new Array()).map((c) => ({ x: c.x, y: c.y, loc: c.loc }));
@@ -784,7 +977,7 @@ if (btn) { btn.textContent = saveData.settings[k] ? "ON" : "OFF"; btn.classList.
       }));
       mountedPetIdx = -1;
       won = false; cameraX = 0; cameraY = 0; particles = new Array(); projectiles = new Array(); enemyShots = new Array(); currentGhost = new Array(); ghostIdx = 0;
-      timePhase = 1; timeTick = 0; windForce = 0; windTimer = 0;
+      timePhase = 1; timeTick = 0; windForce = 0; windTimer = 0; oxygenLevel = 100;
       startTime = performance.now(); elapsedTime = 0;
       activeCamp = { x: cx, y: 0, meters: 0, loc: "mountain" };
       player = {
@@ -793,74 +986,121 @@ if (btn) { btn.textContent = saveData.settings[k] ? "ON" : "OFF"; btn.classList.
       };
       buildMoodyMountain();
       wildAnimals.forEach((wa) => { if (companions.some((c) => c.type === wa.type)) wa.tamed = true; });
-      buildSpaceDimension(); buildMoltenCore(); renderHotbar(); updateHudStats(); updateAmbientVolume();
+      buildSpaceDimension(); buildMoltenCore(); buildSkyArchipelago(); buildDeepSeaAbyss(); renderHotbar(); updateHudStats(); updateAmbientVolume();
     }
 
     function enterSpaceDimension() {
-      currentLocation = "space"; activeCave = null;
+      currentLocation = "space"; activeCave = null; grapple.active = false;
       const cx = canvas.width / 2;
       activeCamp = { x: cx, y: 0, meters: 0, loc: "space", id: "space_start" };
       player.x = cx - 17; player.y = -34; player.vx = 0; player.vy = 0; player.jetpackFuel = 100;
       cameraX = 0; cameraY = 0; projectiles = new Array(); enemyShots = new Array();
       document.getElementById("hudZoneBadge").textContent = "🪐 Outer Space";
-      playSound("rocket"); updateAmbientVolume("space");
+      playSound("rocket"); updateAmbientVolume("space"); updateHudStats();
     }
 
     function returnHomeFromSpace() {
-      currentLocation = "mountain"; activeCave = null;
+      currentLocation = "mountain"; activeCave = null; grapple.active = false;
       const cx = canvas.width / 2;
       activeCamp = { x: cx, y: 0, meters: 0, loc: "mountain" };
       player.x = cx - 17; player.y = -34; player.vx = 0; player.vy = 0;
       cameraX = 0; cameraY = 0; projectiles = new Array(); enemyShots = new Array();
       document.getElementById("hudZoneBadge").textContent = "🏔️ Foothills";
-      playSound("rocket"); updateAmbientVolume("normal");
+      playSound("rocket"); updateAmbientVolume("normal"); updateHudStats();
       openDialogue("🚀", "Landed at Basecamp", "Your Space Rocket touched back down at the Foothills!", 0);
     }
 
     function enterMoltenCore() {
-      currentLocation = "core"; activeCave = null;
+      currentLocation = "core"; activeCave = null; grapple.active = false;
       const cx = canvas.width / 2;
       activeCamp = { x: cx, y: 0, meters: 0, loc: "core", id: "core_top" };
       player.x = cx - 17; player.y = -34; player.vx = 0; player.vy = 0;
       cameraX = 0; cameraY = 0; projectiles = new Array(); enemyShots = new Array();
       document.getElementById("hudZoneBadge").textContent = "🌋 Molten Core";
-      playSound("cave"); updateAmbientVolume("normal");
-      openDialogue("🌋", "Underground Molten Core", "Descended the quarry minecart shaft! Watch out for magma pools and mine Magma Cores 🔥!", 0);
+      playSound("cave"); updateAmbientVolume("normal"); updateHudStats();
+      openDialogue("🌋", "Underground Molten Core", "Descended the quarry minecart shaft! Mine Magma Cores 🔥 and battle the Core Magma Dragon!", 0);
     }
 
-    function buildMoltenCore() {
+    function enterDeepSeaAbyss() {
+      currentLocation = "abyss"; activeCave = null; grapple.active = false;
       const cx = canvas.width / 2;
-      coreLedges = [{ x: cx - 320, y: 0, w: 640, h: 36, conveyor: 0, strut: "both" }];
-      coreCamps = [{ x: cx + 110, y: 0, id: "core_top" }];
-      coreOres = new Array(); coreEnemies = new Array(); coreClovers = new Array();
-      let curY = 120, tier = 0;
-      while (curY < CORE_BOTTOM_Y - 120) {
-        if (tier > 0 && tier % 7 === 0) {
-          coreLedges.push({ x: cx - 220, y: curY, w: 440, h: 30, conveyor: 0, strut: "both" });
-          coreCamps.push({ x: cx + 70, y: curY, id: "core_cp_" + tier });
-          curY += 120; tier++; continue;
-        }
-        const side = tier % 2 === 0 ? -1 : 1, w = 175, x = side === -1 ? cx - 260 : cx + 260 - w;
-        coreLedges.push({ x, y: curY, w, h: 24, conveyor: 0, strut: "both", fragile: tier % 4 === 3, brokenTimer: 0 });
-        if (tier % 3 === 1) coreOres.push({ x: x + w * 0.5, y: curY - 12, type: "magma_core", req: 3, hp: 4, mined: false });
-        else coreClovers.push({ x: x + w * 0.5, y: curY - 26, collected: false, bob: tier });
+      activeCamp = { x: cx, y: 0, meters: 0, loc: "abyss" };
+      player.x = cx - 17; player.y = -34; player.vx = 0; player.vy = 0; oxygenLevel = 100;
+      cameraX = 0; cameraY = 0; projectiles = new Array(); enemyShots = new Array();
+      document.getElementById("hudZoneBadge").textContent = "🌊 Deep-Sea Abyss";
+      playSound("cave"); updateAmbientVolume("space"); updateHudStats();
+      openDialogue("🌊", "Deep-Sea Abyss", "Equip an Abyssal Diving Helm 🤿 for infinite air, or touch Bubble Vents 🫧 to refill Oxygen!", 0);
+    }
+
+    function buildDeepSeaAbyss() {
+      const cx = canvas.width / 2;
+      abyssLedges = [{ x: cx - 320, y: 0, w: 640, h: 36, conveyor: 0, strut: "both" }];
+      abyssPearls = new Array(); abyssEnemies = new Array(); abyssClovers = new Array(); abyssBubbles = new Array();
+      let curY = 130, tier = 0;
+      while (curY < ABYSS_BOTTOM_Y - 120) {
+        const side = tier % 2 === 0 ? -1 : 1, w = 180, x = side === -1 ? cx - 260 : cx + 260 - w;
+        abyssLedges.push({ x, y: curY, w, h: 24, conveyor: 0, strut: "both" });
+        if (tier % 2 === 0) abyssBubbles.push({ x: x + w * 0.5, y: curY - 14 });
+        if (tier % 3 === 1) abyssPearls.push({ x: x + w * 0.5, y: curY - 12, type: "abyss_pearl", req: 2, hp: 3, mined: false });
+        else abyssClovers.push({ x: x + w * 0.5, y: curY - 26, collected: false, bob: tier });
         if (tier > 0 && tier % 2 === 0) {
-          coreEnemies.push({ emoji: "🦂", x: x + 20, y: curY - 30, minX: x + 8, maxX: x + w - 38, vx: 2.0, w: 30, h: 30, hp: 5, maxHp: 5, alive: true, hitFlash: 0, ranged: true, shootCD: 80 });
-        }
-        curY += 120; tier++;
-      }
-      const arenaW = 540;
-      coreLedges.push({ x: cx - arenaW / 2, y: CORE_BOTTOM_Y, w: arenaW, h: 36, conveyor: 0, strut: "both" });
-      coreCamps.push({ x: cx - arenaW / 2 + 45, y: CORE_BOTTOM_Y, id: "core_arena_cp" });
-      coreBoss = { defeated: false, hp: 32, maxHp: 32, name: "Core Magma Dragon", emoji: "🐉", x: cx - 36, y: CORE_BOTTOM_Y - 72, w: 72, h: 72, vx: 3.2, facing: -1, hitFlash: 0, shootCD: 65, leftWall: cx - arenaW / 2 + 12, rightWall: cx + arenaW / 2 - 12 };
-    }
-
-    function buildSpaceDimension() {
-      const cx = canvas.width / 2;
-      spaceLedges = [{ x: cx - 320, y: 0, w: 640, h: 36, conveyor: 0, strut: "both" }];
-      spaceCamps = [{ x: cx + 110, y: 0, id: "space_start" }];
-      spaceOres = new Array(); spaceEnemies = new Array(); spaceClovers = new Array();
-      let curY = -115, tier = 0;
+abyssEnemies.push({ emoji: "🦈", x: x + 20, y: curY - 30, minX: x + 8, maxX: x + w - 38, vx: 2.2, w: 30, h: 30, hp: 5, maxHp: 5, alive: true, hitFlash: 0, ranged: false, shootCD: 90 });
+}
+curY += 130; tier++;
+}
+const arenaW = 540;
+abyssLedges.push({ x: cx - arenaW / 2, y: ABYSS_BOTTOM_Y, w: arenaW, h: 36, conveyor: 0, strut: "both" });
+abyssBoss = { defeated: false, hp: 34, maxHp: 34, name: "Kraken Bull", emoji: "🐙", x: cx - 36, y: ABYSS_BOTTOM_Y - 72, w: 72, h: 72, vx: 3.1, facing: -1, hitFlash: 0, shootCD: 60, leftWall: cx - arenaW / 2 + 12, rightWall: cx + arenaW / 2 - 12 };
+}
+function buildSkyArchipelago() {
+const cx = canvas.width / 2;
+skyIslands = [
+{ x: cx - 540, y: -1550, w: 220, h: 26, conveyor: 0, strut: "both" },
+{ x: cx + 320, y: -2450, w: 240, h: 26, conveyor: 0, strut: "both" },
+{ x: cx - 580, y: -3450, w: 260, h: 28, conveyor: 0, strut: "both" }
+];
+skyChests = [
+{ x: cx - 430, y: -1550, opened: false, loot: [{ id: "grappling_hook", qty: 1 }, { id: "clover", qty: 8 }] },
+{ x: cx + 440, y: -2450, opened: false, loot: [{ id: "heart_crystal", qty: 1 }, { id: "diamond", qty: 2 }, { id: "clover", qty: 10 }] }
+];
+skyClovers = [
+{ x: cx - 490, y: -1576, collected: false, bob: 1 }, { x: cx - 370, y: -1576, collected: false, bob: 2 },
+{ x: cx + 380, y: -2476, collected: false, bob: 3 }, { x: cx + 500, y: -2476, collected: false, bob: 4 }
+];
+skyBoss = { defeated: false, hp: 24, maxHp: 24, name: "Storm Roc", emoji: "🦅", x: cx - 450, y: -3450 - 68, w: 68, h: 68, vx: 3.6, facing: 1, hitFlash: 0, shootCD: 65, leftWall: cx - 570, rightWall: cx - 330 };
+}
+function buildMoltenCore() {
+const cx = canvas.width / 2;
+coreLedges = [{ x: cx - 320, y: 0, w: 640, h: 36, conveyor: 0, strut: "both" }];
+coreCamps = [{ x: cx + 110, y: 0, id: "core_top" }];
+coreOres = new Array(); coreEnemies = new Array(); coreClovers = new Array();
+let curY = 120, tier = 0;
+while (curY < CORE_BOTTOM_Y - 120) {
+if (tier > 0 && tier % 7 === 0) {
+coreLedges.push({ x: cx - 220, y: curY, w: 440, h: 30, conveyor: 0, strut: "both" });
+coreCamps.push({ x: cx + 70, y: curY, id: "core_cp_" + tier });
+curY += 120; tier++; continue;
+}
+const side = tier % 2 === 0 ? -1 : 1, w = 175, x = side === -1 ? cx - 260 : cx + 260 - w;
+coreLedges.push({ x, y: curY, w, h: 24, conveyor: 0, strut: "both", fragile: tier % 4 === 3, brokenTimer: 0 });
+if (tier % 3 === 1) coreOres.push({ x: x + w * 0.5, y: curY - 12, type: "magma_core", req: 3, hp: 4, mined: false });
+else coreClovers.push({ x: x + w * 0.5, y: curY - 26, collected: false, bob: tier });
+if (tier > 0 && tier % 2 === 0) {
+coreEnemies.push({ emoji: "🦂", x: x + 20, y: curY - 30, minX: x + 8, maxX: x + w - 38, vx: 2.0, w: 30, h: 30, hp: 5, maxHp: 5, alive: true, hitFlash: 0, ranged: true, shootCD: 80 });
+}
+curY += 120; tier++;
+}
+const arenaW = 540;
+coreLedges.push({ x: cx - arenaW / 2, y: CORE_BOTTOM_Y, w: arenaW, h: 36, conveyor: 0, strut: "both" });
+coreCamps.push({ x: cx - arenaW / 2 + 45, y: CORE_BOTTOM_Y, id: "core_arena_cp" });
+coreBoss = { defeated: false, hp: 32, maxHp: 32, name: "Core Magma Dragon", emoji: "🐉", x: cx - 36, y: CORE_BOTTOM_Y - 72, w: 72, h: 72, vx: 3.2, facing: -1, hitFlash: 0, shootCD: 65, leftWall: cx - arenaW / 2 + 12, rightWall: cx + arenaW / 2 - 12 };
+}
+function buildSpaceDimension() {
+const cx = canvas.width / 2;
+spaceLedges = [{ x: cx - 320, y: 0, w: 640, h: 36, conveyor: 0, strut: "both" }];
+spaceCamps = [{ x: cx + 110, y: 0, id: "space_start" }];
+spaceOres = new Array(); spaceEnemies = new Array(); spaceClovers = new Array();
+let curY = -115, tier = 0;
 while (curY > SPACE_TOP_Y + 120) {
 if (tier > 0 && tier % 8 === 0) {
 spaceLedges.push({ x: cx - 220, y: curY, w: 440, h: 30, conveyor: 0, strut: "both" });
@@ -935,7 +1175,7 @@ cave.ledges.push({ x: leftX + 110, y: -95, w: roomW - 220, h: 24, conveyor: 0, s
 cave.huts.push({ x: leftX + 170, y: -95 }, { x: rightX - 210, y: -95 }, { x: cx - 40, y: -190 });
 cave.npcs.push(
 { x: leftX + 230, y: -95, icon: "🧣", name: "Elder Frosthorn", lines: ["We carved these halls out of the glacier rock long ago.", "Take these Clovers and supplies for your climb!"], gift: 4, gifted: false },
-{ x: cx + 30, y: -190, icon: "🧔", name: "Lantern Keeper", lines: ["Build a Cabin [Cabin Kit] and press F to step inside!", "Your trophies, pets, and a Bed to sleep until Night await inside!"], gift: 0, gifted: false }
+{ x: cx + 30, y: -190, icon: "🧔", name: "Lantern Keeper", lines: ["Build a Cabin [Cabin Kit] and press F to step inside!", "Your Cabin has a Smelting Forge, Clover Planter, Teleporter Pad, Trophies & Bed!"], gift: 0, gifted: false }
 );
 cave.chests.push({ x: rightX - 150, y: -95, opened: false, loot: [{ id: "glacier_plate", qty: 1 }, { id: "wood", qty: 4 }, { id: "clover", qty: 5 }] });
 } else if (caveType === "hot_springs") {
@@ -1042,9 +1282,9 @@ if (tier > 4 && tier % 8 === 0) lasers.push({ x: ledgeX + ledgeW / 2, y: curY - 
 curY -= 92; tier++;
 }
 climbers = [
-{ name: "Pip the Climber", icon: "🧗", x: cx - 90, y: -34, vy: 0, facing: 1, jumpCD: 50, gift: 3, gifted: false, lines: ["Explore left to Windy Clover Pastures or right to the Timberline & Minecart Shaft!", "Take 3 Clovers!"] },
-{ name: "Ranger Bramble", icon: "🥾", x: cx + 60, y: -1250, vy: 0, facing: -1, jumpCD: 70, gift: 4, gifted: false, lines: ["Smash boulders blocking cavern fissures with your Pickaxe [Z]!", "Take 4 Clovers!"] },
-{ name: "Alpinist Mae", icon: "⛷️", x: cx - 40, y: -2700, vy: 0, facing: 1, jumpCD: 60, gift: 5, gifted: false, lines: ["Your Space Rocket is reusable—use it to fly to Outer Space and back home!", "Have 5 Clovers!"] }
+{ name: "Pip the Climber", icon: "🧗", x: cx - 90, y: -34, vy: 0, facing: 1, jumpCD: 50, gift: 3, gifted: false, lines: ["Explore left to the Deep-Sea Abyss Trench 🌊 or right to the Timberline & Minecart Shaft!", "Take 3 Clovers!"] },
+{ name: "Ranger Bramble", icon: "🥾", x: cx + 60, y: -1250, vy: 0, facing: -1, jumpCD: 70, gift: 4, gifted: false, lines: ["Use a Grappling Hook 🪝 [C] to swing up to the floating Sky Islands!", "Take 4 Clovers!"] },
+{ name: "Alpinist Mae", icon: "⛷️", x: cx - 40, y: -2700, vy: 0, facing: 1, jumpCD: 60, gift: 5, gifted: false, lines: ["Your Cabin has a Smelter, Clover Planter, and Dimensional Teleporter Pad inside!", "Have 5 Clovers!"] }
 ];
 rivalClimbers = [
 { name: "Rival Vance", icon: "🥷", x: cx + 110, y: -180, vy: 0, facing: -1, jumpCD: 45, dueled: false, reward: "iron_sword" },
@@ -1060,19 +1300,21 @@ if (currentLocation === "cave" && activeCave) return activeCave.ledges;
 if (currentLocation === "secret_meadow" && secretMeadow) return secretMeadow.ledges;
 if (currentLocation === "space") return spaceLedges;
 if (currentLocation === "core") return coreLedges;
-return rockLedges;
+if (currentLocation === "abyss") return abyssLedges;
+return [...rockLedges, ...skyIslands];
 }
 function getActiveEnemies() {
 if (currentLocation === "cave" && activeCave) return activeCave.enemies;
 if (currentLocation === "space") return spaceEnemies;
 if (currentLocation === "core") return coreEnemies;
+if (currentLocation === "abyss") return abyssEnemies;
 if (currentLocation === "mountain") return enemies;
 return new Array();
 }
 function getActiveChests() {
 if (currentLocation === "cave" && activeCave) return activeCave.chests;
 if (currentLocation === "secret_meadow" && secretMeadow) return secretMeadow.chests;
-if (currentLocation === "mountain") return chests;
+if (currentLocation === "mountain") return [...chests, ...skyChests];
 return new Array();
 }
 function getActiveClovers() {
@@ -1080,20 +1322,23 @@ if (currentLocation === "cave" && activeCave) return activeCave.clovers;
 if (currentLocation === "secret_meadow" && secretMeadow) return secretMeadow.clovers;
 if (currentLocation === "space") return spaceClovers;
 if (currentLocation === "core") return coreClovers;
-if (currentLocation === "mountain") return clovers;
+if (currentLocation === "abyss") return abyssClovers;
+if (currentLocation === "mountain") return [...clovers, ...skyClovers];
 return new Array();
 }
 function getSelectedHotbarItem() { const p = getProfile(), id = p.hotbar.at(p.selectedHotbar); return id ? ITEMS[id] : null; }
 function cycleMountCompanion() { if (companions.length === 0) return; mountedPetIdx++; if (mountedPetIdx >= companions.length) mountedPetIdx = -1; playSound("jump"); updateHudStats(); }
 function tryJump() {
 if (won) return;
+if (grapple.active) { grapple.active = false; grapple.latched = false; }
 const p = getProfile(), mount = getMountedPet();
 const bootBonus = p.equipped.boots ? (ITEMS[p.equipped.boots].jumpBonus || 0) : 0;
 const mountBonus = (mount && (mount.type === "goat" || mount.evolved)) ? 3.2 : 0;
 const maxJumps = (mount && (mount.type === "goat" || mount.evolved)) ? 3 : 2;
-if (player.grounded || player.jumps > 0) {
+if (player.grounded || player.jumps > 0 || currentLocation === "abyss") {
 const air = !player.grounded;
-player.vy = -(11.6 + bootBonus + mountBonus); player.grounded = false; player.jumps = air ? player.jumps - 1 : maxJumps - 1;
+player.vy = currentLocation === "abyss" ? -7.2 : -(11.6 + bootBonus + mountBonus);
+player.grounded = false; player.jumps = air ? Math.max(0, player.jumps - 1) : maxJumps - 1;
 playSound(air ? "double" : "jump"); spawnBurst(player.x + 17, player.y + 34, "#cbd5e1", 7);
 }
 }
@@ -1106,6 +1351,11 @@ function useSelectedHotbarSecondary() {
 if (won) return;
 const it = getSelectedHotbarItem();
 if (!it) { triggerRangedAttack(); return; }
+if (it.cat === "hook" && it.id === "grappling_hook") {
+if (grapple.active) { grapple.active = false; grapple.latched = false; return; }
+grapple = { active: true, x: player.x + 17, y: player.y + 12, vx: player.facing * 18, vy: -11, latched: false };
+playSound("shoot"); return;
+}
 if (it.cat === "rocket" && it.id === "space_rocket") {
 if (countItem("space_rocket") <= 0) return;
 if (saveData.settings.shake) shakeTimer = 24;
@@ -1121,7 +1371,7 @@ playSound("chest"); return;
 if (it.cat === "placeable" && it.id === "cabin_kit" && countItem("cabin_kit") > 0) {
 consumeItem("cabin_kit", 1); cabins.push({ x: player.x + 17 + player.facing * 42, y: player.y + player.h, loc: currentLocation });
 syncCabinsToProfile();
-playSound("win"); openDialogue("🏠", "Cabin Built & Saved!", "Press F at the cabin door anytime to step inside and view your Trophies, Pets & Bed!", 0); return;
+playSound("win"); openDialogue("🏠", "Cabin Built & Saved!", "Press F at the cabin door anytime to step inside and use your Smelter, Planter, Teleporter & Bed!", 0); return;
 }
 if (it.cat === "food" && countItem(it.id) > 0) {
 const maxTotal = getEffectiveMaxHearts();
@@ -1156,7 +1406,7 @@ return;
 }
 }
 }
-const oreList = currentLocation === "cave" && activeCave ? activeCave.ores : currentLocation === "space" ? spaceOres : currentLocation === "core" ? coreOres : currentLocation === "secret_meadow" && secretMeadow ? secretMeadow.skyOres : currentLocation === "mountain" ? foothillOres : new Array();
+const oreList = currentLocation === "cave" && activeCave ? activeCave.ores : currentLocation === "space" ? spaceOres : currentLocation === "core" ? coreOres : currentLocation === "abyss" ? abyssPearls : currentLocation === "secret_meadow" && secretMeadow ? secretMeadow.skyOres : currentLocation === "mountain" ? foothillOres : new Array();
 for (const ore of oreList) {
 if (!ore.mined && Math.hypot(player.x + 17 - ore.x, player.y + 17 - ore.y) < 64) {
 if (minePower >= ore.req) {
@@ -1187,11 +1437,13 @@ if (currentLocation === "cave" && activeCave && activeCave.miniBoss && !activeCa
 const mb = activeCave.miniBoss; if (slashX + reach > mb.x && slashX < mb.x + mb.w && slashY + 46 > mb.y && slashY < mb.y + mb.h) damageMiniBoss(mb, dmg);
 }
 if (currentLocation === "mountain" && boss && boss.active && !boss.defeated && slashX + reach > boss.x && slashX < boss.x + boss.w && slashY + 46 > boss.y && slashY < boss.y + boss.h) damageBoss(dmg);
+if (currentLocation === "mountain" && skyBoss && !skyBoss.defeated && slashX + reach > skyBoss.x && slashX < skyBoss.x + skyBoss.w && slashY + 46 > skyBoss.y && slashY < skyBoss.y + skyBoss.h) damageSkyBoss(dmg);
 if (currentLocation === "space" && spaceBoss && !spaceBoss.defeated && slashX + reach > spaceBoss.x && slashX < spaceBoss.x + spaceBoss.w && slashY + 46 > spaceBoss.y && slashY < spaceBoss.y + spaceBoss.h) damageSpaceBoss(dmg);
 if (currentLocation === "core" && coreBoss && !coreBoss.defeated && slashX + reach > coreBoss.x && slashX < coreBoss.x + coreBoss.w && slashY + 46 > coreBoss.y && slashY < coreBoss.y + coreBoss.h) damageCoreBoss(dmg);
+if (currentLocation === "abyss" && abyssBoss && !abyssBoss.defeated && slashX + reach > abyssBoss.x && slashX < abyssBoss.x + abyssBoss.w && slashY + 46 > abyssBoss.y && slashY < abyssBoss.y + abyssBoss.h) damageAbyssBoss(dmg);
 for (const ch of getActiveChests()) if (!ch.opened && Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 62) tryOpenChest(ch);
 }
-function triggerRangedAttack() {
+    function triggerRangedAttack() {
 if (won || player.rangedCD > 0) return;
 const gun = countItem("stormcaller_bow") > 0 ? ITEMS.stormcaller_bow : countItem("lightning_horn") > 0 ? ITEMS.lightning_horn : ITEMS.milk_blaster;
 player.rangedCD = gun.cd || 22; playSound("shoot");
@@ -1205,8 +1457,26 @@ const cx = canvas.width / 2;
 if (Math.hypot(player.x + 17 - (cx - 190), player.y + 34 - 0) < 65) {
 currentLocation = cabinReturnPos.loc || "mountain";
 player.x = cabinReturnPos.x; player.y = cabinReturnPos.y - 34; player.vx = 0; player.vy = 0;
-document.getElementById("hudZoneBadge").textContent = currentLocation === "space" ? "🪐 Outer Space" : "🏔️ Foothills";
-playSound("cave"); updateAmbientVolume(); return true;
+document.getElementById("hudZoneBadge").textContent = currentLocation === "space" ? "🪐 Outer Space" : currentLocation === "abyss" ? "🌊 Deep-Sea Abyss" : "🏔️ Foothills";
+playSound("cave"); updateAmbientVolume(); updateHudStats(); return true;
+}
+if (Math.hypot(player.x + 17 - (cx - 105), player.y + 34 - 0) < 55) {
+if (countItem("cobble") >= 3) { consumeItem("cobble", 3); addItemToBackpack("iron_ore", 1); playSound("chest"); openDialogue("🔥", "Cabin Smelter", "Smelted 3 Mountain Stone into 1 Iron Ingot!", 0); }
+else if (countItem("iron_ore") >= 4) { consumeItem("iron_ore", 4); addItemToBackpack("diamond", 1); playSound("chest"); openDialogue("🔥", "Cabin Smelter", "Compressed 4 Iron Ingots into 1 Glacier Diamond!", 0); }
+else openDialogue("🔥", "Cabin Smelter", "Press F with 3 Stone 🪨 -> 1 Iron ⬜, or 4 Iron ⬜ -> 1 Diamond 💎!", 0);
+return true;
+}
+if (Math.hypot(player.x + 17 - (cx - 35), player.y + 34 - 0) < 55) {
+if (cabinPlanterGrowth >= 600) { cabinPlanterGrowth = 0; getProfile().clovers += 3; persistSave(); updateHudStats(); playSound("win"); openDialogue("🍀", "Indoor Planter", "Harvested +3 Golden Clovers!", 0); }
+else openDialogue("🌱", "Indoor Planter", "Growing Clovers automatically: " + Math.round((cabinPlanterGrowth / 600) * 100) + "%", 0);
+return true;
+}
+if (Math.hypot(player.x + 17 - (cx + 60), player.y + 34 - 0) < 58) {
+const dest = cabinPortalIndex % 3; cabinPortalIndex++;
+if (dest === 0) enterSpaceDimension();
+else if (dest === 1) enterMoltenCore();
+else enterDeepSeaAbyss();
+return true;
 }
 if (Math.hypot(player.x + 17 - (cx + 150), player.y + 34 - 0) < 68) {
 timePhase = (timePhase + 1) % TIME_PHASES.length;
@@ -1225,7 +1495,7 @@ currentLocation = "cabin_interior";
 player.x = canvas.width / 2 - 140; player.y = -34; player.vx = 0; player.vy = 0;
 cameraX = 0; cameraY = 0;
 document.getElementById("hudZoneBadge").textContent = "🏠 Inside Cabin";
-playSound("cave"); updateAmbientVolume("happy"); return true;
+playSound("cave"); updateAmbientVolume("happy"); updateHudStats(); return true;
 }
 }
 for (const tb of placedTables) if (tb.loc === currentLocation && Math.hypot(player.x + 17 - tb.x, player.y + 34 - tb.y) < 62) { openCraftingTableModal(); return true; }
@@ -1235,14 +1505,19 @@ for (const sc of spaceCamps) if (Math.hypot(player.x + 17 - sc.x, player.y + 34 
 if (currentLocation === "core") {
 if (Math.hypot(player.x + 17 - (canvas.width / 2), player.y + 34 - 0) < 75) {
 currentLocation = "mountain"; player.x = mineShaft.x - 40; player.y = -34; player.vx = 0; player.vy = 0; cameraX = 0; cameraY = 0;
-document.getElementById("hudZoneBadge").textContent = "🏔️ Foothills"; playSound("cave"); updateAmbientVolume("normal"); return true;
+document.getElementById("hudZoneBadge").textContent = "🏔️ Foothills"; playSound("cave"); updateAmbientVolume("normal"); updateHudStats(); return true;
 }
 for (const cc of coreCamps) if (Math.hypot(player.x + 17 - cc.x, player.y + 34 - cc.y) < 68) { activeCamp = { x: cc.x, y: cc.y, meters: 0, loc: "core", id: cc.id }; player.hp = getEffectiveMaxHearts(); updateHudStats(); playSound("clover"); openDialogue("🌋", "Core Anchor", "Underground checkpoint saved!", 0); return true; }
 }
-if (currentLocation === "mountain") {
-if (mineShaft && Math.hypot(player.x + 17 - mineShaft.x, player.y + 34 - 0) < 72) {
-enterMoltenCore(); return true;
+if (currentLocation === "abyss") {
+if (Math.hypot(player.x + 17 - (canvas.width / 2), player.y + 34 - 0) < 75) {
+currentLocation = "mountain"; player.x = FOOTHILLS_MIN_X + 160; player.y = -34; player.vx = 0; player.vy = 0; cameraX = 0; cameraY = 0;
+document.getElementById("hudZoneBadge").textContent = "🏔️ Foothills"; playSound("cave"); updateAmbientVolume("normal"); updateHudStats(); return true;
 }
+}
+if (currentLocation === "mountain") {
+if (player.y >= -60 && player.x < FOOTHILLS_MIN_X + 120) { enterDeepSeaAbyss(); return true; }
+if (mineShaft && Math.hypot(player.x + 17 - mineShaft.x, player.y + 34 - 0) < 72) { enterMoltenCore(); return true; }
 for (const ms of mapStones) {
 if (Math.hypot(player.x + 17 - ms.x, player.y + 34 - ms.y) < 65) {
 getProfile().mapRevealed = true; persistSave(); playSound("win"); spawnBurst(ms.x, ms.y - 25, "#38bdf8", 18);
@@ -1359,7 +1634,7 @@ if (activeCave.berries) {
 for (const br of activeCave.berries) {
 if (!br.harvested && Math.hypot(player.x + 17 - br.x, player.y + 17 - br.y) < 52) {
 br.harvested = true; addItemToBackpack("glow_berries", 2); const p = getProfile();
-if (!p.hotbar.includes("glow_berries")) { const emp = p.hotbar.indexOf(null); if (emp !== -1) p.hotbar.splice(emp, 1, "glow_berries"); }
+if (!p.hotbar.includes("glow_berries")) { const emp = p.hotbar.indexOf(null); if (emp !== -1) p.hotbar.splice(emp, 1, "glow_berries"; }
 persistSave(); playSound("clover"); spawnBurst(br.x, br.y, "#f43f5e", 10); return true;
 }
 }
@@ -1374,164 +1649,181 @@ return true;
 for (const ch of activeCave.chests) if (Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 58) { tryOpenChest(ch); return true; }
 return false;
 }
-      for (const cp of cavePortals) {
-        if (Math.hypot(player.x + 17 - cp.x, player.y + 17 - cp.y) < 62) {
-          if (cp.sealed) { openDialogue("🪨", "Blocked Cavern Fissure", "A heavy boulder blocks this cave mouth—smash it open with a Pickaxe [Z]!", 0); return true; }
-          savedMountainPos = { x: player.x, y: player.y }; currentLocation = "cave"; activeCave = cp.caveData;
-          player.x = activeCave.exitX + 35; player.y = -34; player.vx = 0; player.vy = 0; cameraX = 0; cameraY = 0; projectiles = new Array(); enemyShots = new Array();
-          const zl = { frozen_merchant: "❄️ Ice Cavern", mini_boss: "👹 Warden Cave", frozen_village: "🏘️ Frozen Village", hot_springs: "♨️ Hot Springs", lush_cave: "🌿 Lush Cave", forked_paths: "🕯️ Deep Tunnels" };
-          document.getElementById("hudZoneBadge").textContent = zl[activeCave.type] || "🕯️ Cavern";
-          playSound("cave"); updateAmbientVolume(); return true;
-        }
-      }
-      for (const cl of climbers) if (Math.hypot(player.x + 17 - cl.x, player.y + 17 - cl.y) < 68) { const g = cl.gifted ? 0 : cl.gift; cl.gifted = true; openDialogue(cl.icon, cl.name, cl.lines.join(" "), g); return true; }
-      for (const npc of npcs) if (Math.hypot(player.x + 17 - npc.x, player.y + 17 - npc.y) < 65) { openMerchantShop(false); return true; }
-      for (const ch of chests) if (Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 58) { tryOpenChest(ch); return true; }
-      return false;
-    }
-
-    function tryOpenChest(ch) {
-      if (ch.lockedByBoss && activeCave && activeCave.miniBoss && !activeCave.miniBoss.defeated) { openDialogue("🔒", "Sealed Vault", "Defeat the Cave Warden to unseal this chest!", 0); return; }
-      openChestModal(ch);
-    }
-    function damageEnemy(en, dmg, knockVx) {
-      en.hp -= dmg; en.hitFlash = 10; en.x += knockVx; spawnBurst(en.x + 15, en.y + 15, "#f87171", 9);
-      if (en.hp <= 0) { en.alive = false; getProfile().clovers += 2; persistSave(); playSound("hurt"); spawnBurst(en.x + 15, en.y + 15, "#cbd5e1", 12); updateHudStats(); }
-    }
-    function damageMiniBoss(mb, dmg) {
-      if (mb.hitFlash > 0) return;
-      mb.hp -= dmg; mb.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 7; spawnBurst(mb.x + 28, mb.y + 28, "#f87171", 14);
-      if (mb.hp <= 0) {
-        mb.defeated = true; getProfile().clovers += 8; awardTrophy("warden", "🪓", "Warden's Cleaver");
-        persistSave(); playSound("win"); updateAmbientVolume("normal"); spawnBurst(mb.x + 28, mb.y + 28, "#e2e8f0", 24); updateHudStats();
-      }
-    }
-    function damageBoss(dmg, fromNetwork) {
-      if (boss.hitFlash > 0) return;
-      if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "mountain", dmg });
-      boss.hp -= dmg; boss.hitFlash = 14; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 8; spawnBurst(boss.x + 32, boss.y + 32, "#e2e8f0", 14);
-      if (boss.hp <= 0) {
-        boss.defeated = true; const prof = getProfile(); prof.clovers += 20; addItemToBackpack("space_rocket", 1);
-        awardTrophy(boss.worldId, boss.emoji, boss.name + " Trophy");
-        if (!prof.hotbar.includes("space_rocket")) { const emp = prof.hotbar.indexOf(null); if (emp !== -1) prof.hotbar.splice(emp, 1, "space_rocket"); }
-        persistSave(); playSound("win"); updateAmbientVolume("normal");
-        openDialogue("🚀", "Space Rocket Acquired!", "The Summit Guardian dropped a reusable Space Rocket 🚀 & a Boss Trophy for your Cabin!", 0);
-      }
-    }
-    function damageCoreBoss(dmg, fromNetwork) {
-      if (coreBoss.hitFlash > 0) return;
-      if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "core", dmg });
-      coreBoss.hp -= dmg; coreBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 10; spawnBurst(coreBoss.x + 36, coreBoss.y + 36, "#fb923c", 18);
-      if (coreBoss.hp <= 0) {
-        coreBoss.defeated = true; const prof = getProfile(); prof.clovers += 30; addItemToBackpack("magma_core", 3);
-        awardTrophy("core_dragon", "🐉", "Core Dragon Fang");
-        persistSave(); playSound("win"); updateAmbientVolume("normal"); updateHudStats();
-        openDialogue("🐉", "Core Dragon Defeated!", "Claimed 30 🍀 Clovers, 3 Magma Cores 🌋, and the Core Dragon Fang trophy!", 0);
-      }
-    }
-    function damageSpaceBoss(dmg, fromNetwork) {
-      if (spaceBoss.hitFlash > 0) return;
-      if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "space", dmg });
-      spaceBoss.hp -= dmg; spaceBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 10; spawnBurst(spaceBoss.x + 36, spaceBoss.y + 36, "#fbbf24", 18);
-      if (spaceBoss.hp <= 0) {
-        spaceBoss.defeated = true; won = true; const prof = getProfile(); prof.clovers += 40;
-        awardTrophy("cosmic_emperor", "👑", "Cosmic Emperor Crown");
-        if (!prof.bestTime || elapsedTime < prof.bestTime) { prof.bestTime = elapsedTime; prof.bestGhost = currentGhost; }
-        persistSave(); playSound("win"); updateAmbientVolume("victory");
-        document.getElementById("vicTime").textContent = elapsedTime.toFixed(1) + "s";
-        document.getElementById("vicBest").textContent = prof.bestTime.toFixed(1) + "s";
-        document.getElementById("victoryScreen").classList.remove("hidden");
-      }
-    }
-    function damagePlayer() {
-      if (player.invuln > 0 || player.dashTimer > 0) return;
-      player.hp--; player.invuln = 65; player.vy = -7; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 12;
-      spawnBurst(player.x + 17, player.y + 17, "#ef4444", 12); updateHudStats();
-      if (player.hp <= 0) respawnBasecamp();
-    }
-    function respawnBasecamp() {
-      currentLocation = activeCamp.loc || "mountain"; activeCave = null;
-      document.getElementById("hudZoneBadge").textContent = currentLocation === "space" ? "🪐 Outer Space" : currentLocation === "core" ? "🌋 Molten Core" : "🏔️ Foothills";
-      player.x = activeCamp.x - 17; player.y = activeCamp.y - 34; player.vx = 0; player.vy = 0;
-      player.hp = getEffectiveMaxHearts(); player.jetpackFuel = 100; player.invuln = 60;
-      cameraX = 0; cameraY = Math.min(0, player.y + canvas.height * 0.45);
-      if (boss && !boss.defeated) { boss.active = false; boss.hp = boss.maxHp; boss.x = canvas.width / 2 - 32; boss.state = "idle"; }
-      enemyShots = new Array(); updateHudStats(); updateAmbientVolume();
-    }
-    function updateHudStats() {
-      const p = getProfile(); let heartsStr = "";
-      for (let i = 0; i < player.hp; i++) heartsStr += "❤️";
-      for (let i = player.hp; i < getEffectiveMaxHearts(); i++) heartsStr += "🖤";
-      document.getElementById("hudHearts").textContent = heartsStr;
-      document.getElementById("hudClovers").textContent = p.clovers;
-      document.getElementById("hudTimeBadge").textContent = TIME_PHASES.at(timePhase).label;
-      const petBadge = document.getElementById("hudPetBadge"), mount = getMountedPet();
-      if (companions.length > 0) {
-        petBadge.classList.remove("hidden");
-        petBadge.textContent = mount ? ("Riding " + mount.icon + " [G]") : (companions.map((c) => c.icon).join("") + " [G to Ride]");
-      } else petBadge.classList.add("hidden");
-      const hasJetpack = p.equipped.boots === "milk_jetpack";
-      document.getElementById("hudJetpackBadge").classList.toggle("hidden", !hasJetpack);
-      if (hasJetpack && player) document.getElementById("hudFuel").textContent = Math.round(player.jetpackFuel) + "%";
-    }
-
-    function update() {
-      if (screenState !== "playing" || activeDialogue) return;
-      const prof = getProfile(), world = WORLDS.find((w) => w.id === prof.selectedWorld) || WORLDS.at(0);
-      const activeGrav = currentLocation === "space" ? 0.24 : world.grav, mount = getMountedPet();
-      beltTick = (beltTick + 1) % 24;
-
-      if (localEmote && --localEmote.timer <= 0) localEmote = null;
-      if (remotePlayer && remotePlayer.emote && --remotePlayer.emote.timer <= 0) remotePlayer.emote = null;
-      if (mpConn && mpConn.open && ++mpSyncTick % 2 === 0) {
-        mpConn.send({
-          type: "state",
-          name: prof.name,
-          x: Math.round(player.x),
-          y: Math.round(player.y),
-          facing: player.facing,
-          loc: currentLocation,
-          meleeTimer: player.meleeTimer,
-          emote: localEmote
-        });
-      }
-
-      if (++timeTick >= 2700) {
-        timeTick = 0;
-        timePhase = (timePhase + 1) % TIME_PHASES.length;
-        updateHudStats();
-      }
-
-      if (currentLocation === "mountain" && player.y < -1800) {
-        if (++windTimer % 420 === 0) windForce = (Math.random() > 0.5 ? 1 : -1) * 1.45;
-        if (windTimer % 420 > 180) windForce = 0;
-      } else windForce = 0;
-
-      if (!won) {
-        elapsedTime = (performance.now() - startTime) / 1000;
-        if (currentLocation === "mountain" && currentGhost.length < 9000 && Math.floor(elapsedTime * 30) > currentGhost.length) currentGhost.push({ x: Math.round(player.x), y: Math.round(player.y), facing: player.facing });
-        ghostIdx = Math.floor(elapsedTime * 30);
-      }
-      if (shakeTimer > 0) shakeTimer--;
-      if (player.invuln > 0) player.invuln--;
-      if (player.dashCD > 0) player.dashCD--;
-      if (player.meleeTimer > 0) player.meleeTimer--;
-      if (player.meleeCD > 0) player.meleeCD--;
-      if (player.rangedCD > 0) player.rangedCD--;
-
-      let move = 0;
-      if (keys["arrowleft"]) { move -= 1; player.facing = -1; }
-      if (keys["arrowright"]) { move += 1; player.facing = 1; }
-      const hasJetpack = prof.equipped.boots === "milk_jetpack", holdingThrust = keys[" "] || keys["w"] || keys["arrowup"];
-      const mountSpeedBonus = mount ? (mount.type === "wolf" || mount.evolved ? 3.2 : 1.8) : 0;
-      player.jetpacking = false;
-
-      let onIce = false;
-      for (const b of getActiveLedges()) {
-if (b.ice && Math.abs((player.y + player.h) - b.y) < 6 && player.x + player.w > b.x && player.x < b.x + b.w) { onIce = true; break; }
+for (const cp of cavePortals) {
+if (Math.hypot(player.x + 17 - cp.x, player.y + 17 - cp.y) < 62) {
+if (cp.sealed) { openDialogue("🪨", "Blocked Cavern Fissure", "A heavy boulder blocks this cave mouth—smash it open with a Pickaxe [Z]!", 0); return true; }
+savedMountainPos = { x: player.x, y: player.y }; currentLocation = "cave"; activeCave = cp.caveData;
+player.x = activeCave.exitX + 35; player.y = -34; player.vx = 0; player.vy = 0; cameraX = 0; cameraY = 0; projectiles = new Array(); enemyShots = new Array();
+const zl = { frozen_merchant: "❄️ Ice Cavern", mini_boss: "👹 Warden Cave", frozen_village: "🏘️ Frozen Village", hot_springs: "♨️ Hot Springs", lush_cave: "🌿 Lush Cave", forked_paths: "🕯️ Deep Tunnels" };
+document.getElementById("hudZoneBadge").textContent = zl[activeCave.type] || "🕯️ Cavern";
+playSound("cave"); updateAmbientVolume(); return true;
 }
+}
+for (const cl of climbers) if (Math.hypot(player.x + 17 - cl.x, player.y + 17 - cl.y) < 68) { const g = cl.gifted ? 0 : cl.gift; cl.gifted = true; openDialogue(cl.icon, cl.name, cl.lines.join(" "), g); return true; }
+for (const npc of npcs) if (Math.hypot(player.x + 17 - npc.x, player.y + 17 - npc.y) < 65) { openMerchantShop(false); return true; }
+for (const ch of getActiveChests()) if (Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 58) { tryOpenChest(ch); return true; }
+return false;
+}
+function tryOpenChest(ch) {
+if (ch.lockedByBoss && activeCave && activeCave.miniBoss && !activeCave.miniBoss.defeated) { openDialogue("🔒", "Sealed Vault", "Defeat the Cave Warden to unseal this chest!", 0); return; }
+openChestModal(ch);
+}
+function damageEnemy(en, dmg, knockVx) {
+en.hp -= dmg; en.hitFlash = 10; en.x += knockVx; spawnBurst(en.x + 15, en.y + 15, "#f87171", 9);
+if (en.hp <= 0) { en.alive = false; getProfile().clovers += 2; persistSave(); playSound("hurt"); spawnBurst(en.x + 15, en.y + 15, "#cbd5e1", 12); updateHudStats(); }
+}
+function damageMiniBoss(mb, dmg) {
+if (mb.hitFlash > 0) return;
+mb.hp -= dmg; mb.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 7; spawnBurst(mb.x + 28, mb.y + 28, "#f87171", 14);
+if (mb.hp <= 0) {
+mb.defeated = true; getProfile().clovers += 8; awardTrophy("warden", "🪓", "Warden's Cleaver");
+persistSave(); playSound("win"); updateAmbientVolume("normal"); spawnBurst(mb.x + 28, mb.y + 28, "#e2e8f0", 24); updateHudStats();
+}
+}
+function damageSkyBoss(dmg, fromNetwork) {
+if (skyBoss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "sky", dmg });
+skyBoss.hp -= dmg; skyBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 9; spawnBurst(skyBoss.x + 34, skyBoss.y + 34, "#7dd3fc", 16);
+if (skyBoss.hp <= 0) {
+skyBoss.defeated = true; getProfile().clovers += 20; addItemToBackpack("cloud_feather", 2);
+awardTrophy("storm_roc", "🦅", "Storm Roc Plume");
+persistSave(); playSound("win"); updateHudStats();
+openDialogue("🦅", "Storm Roc Defeated!", "Claimed 20 🍀 Clovers, 2 Storm Roc Feathers 🪶, and a Cabin Trophy!", 0);
+}
+}
+function damageAbyssBoss(dmg, fromNetwork) {
+if (abyssBoss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "abyss", dmg });
+abyssBoss.hp -= dmg; abyssBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 10; spawnBurst(abyssBoss.x + 36, abyssBoss.y + 36, "#38bdf8", 18);
+if (abyssBoss.hp <= 0) {
+abyssBoss.defeated = true; getProfile().clovers += 32; addItemToBackpack("abyss_pearl", 3);
+awardTrophy("kraken_bull", "🐙", "Kraken Bull Crown");
+persistSave(); playSound("win"); updateAmbientVolume("space"); updateHudStats();
+openDialogue("🐙", "Kraken Bull Vanquished!", "Claimed 32 🍀 Clovers, 3 Abyssal Pearls 🔮, and the Kraken Bull Crown trophy!", 0);
+}
+}
+function damageBoss(dmg, fromNetwork) {
+if (boss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "mountain", dmg });
+boss.hp -= dmg; boss.hitFlash = 14; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 8; spawnBurst(boss.x + 32, boss.y + 32, "#e2e8f0", 14);
+if (boss.hp <= 0) {
+boss.defeated = true; const prof = getProfile(); prof.clovers += 20; addItemToBackpack("space_rocket", 1);
+awardTrophy(boss.worldId, boss.emoji, boss.name + " Trophy");
+if (!prof.hotbar.includes("space_rocket")) { const emp = prof.hotbar.indexOf(null); if (emp !== -1) prof.hotbar.splice(emp, 1, "space_rocket"); }
+persistSave(); playSound("win"); updateAmbientVolume("normal");
+openDialogue("🚀", "Space Rocket Acquired!", "The Summit Guardian dropped a reusable Space Rocket 🚀 & a Boss Trophy for your Cabin!", 0);
+}
+}
+function damageCoreBoss(dmg, fromNetwork) {
+if (coreBoss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "core", dmg });
+coreBoss.hp -= dmg; coreBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 10; spawnBurst(coreBoss.x + 36, coreBoss.y + 36, "#fb923c", 18);
+if (coreBoss.hp <= 0) {
+coreBoss.defeated = true; const prof = getProfile(); prof.clovers += 30; addItemToBackpack("magma_core", 3);
+awardTrophy("core_dragon", "🐉", "Core Dragon Fang");
+persistSave(); playSound("win"); updateAmbientVolume("normal"); updateHudStats();
+openDialogue("🐉", "Core Dragon Defeated!", "Claimed 30 🍀 Clovers, 3 Magma Cores 🌋, and the Core Dragon Fang trophy!", 0);
+}
+}
+function damageSpaceBoss(dmg, fromNetwork) {
+if (spaceBoss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "space", dmg });
+spaceBoss.hp -= dmg; spaceBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 10; spawnBurst(spaceBoss.x + 36, spaceBoss.y + 36, "#fbbf24", 18);
+if (spaceBoss.hp <= 0) {
+spaceBoss.defeated = true; won = true; const prof = getProfile(); prof.clovers += 40;
+awardTrophy("cosmic_emperor", "👑", "Cosmic Emperor Crown");
+if (!prof.bestTime || elapsedTime < prof.bestTime) { prof.bestTime = elapsedTime; prof.bestGhost = currentGhost; }
+persistSave(); playSound("win"); updateAmbientVolume("victory");
+document.getElementById("vicTime").textContent = elapsedTime.toFixed(1) + "s";
+document.getElementById("vicBest").textContent = prof.bestTime.toFixed(1) + "s";
+document.getElementById("victoryScreen").classList.remove("hidden");
+}
+}
+function damagePlayer() {
+if (player.invuln > 0 || player.dashTimer > 0) return;
+player.hp--; player.invuln = 65; player.vy = -7; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 12;
+spawnBurst(player.x + 17, player.y + 17, "#ef4444", 12); updateHudStats();
+if (player.hp <= 0) respawnBasecamp();
+}
+function respawnBasecamp() {
+currentLocation = activeCamp.loc || "mountain"; activeCave = null; grapple.active = false; oxygenLevel = 100;
+document.getElementById("hudZoneBadge").textContent = currentLocation === "space" ? "🪐 Outer Space" : currentLocation === "core" ? "🌋 Molten Core" : currentLocation === "abyss" ? "🌊 Deep-Sea Abyss" : "🏔️ Foothills";
+player.x = activeCamp.x - 17; player.y = activeCamp.y - 34; player.vx = 0; player.vy = 0;
+player.hp = getEffectiveMaxHearts(); player.jetpackFuel = 100; player.invuln = 60;
+cameraX = 0; cameraY = Math.min(0, player.y + canvas.height * 0.45);
+if (boss && !boss.defeated) { boss.active = false; boss.hp = boss.maxHp; boss.x = canvas.width / 2 - 32; boss.state = "idle"; }
+enemyShots = new Array(); updateHudStats(); updateAmbientVolume();
+}
+function updateHudStats() {
+const p = getProfile(); let heartsStr = "";
+for (let i = 0; i < player.hp; i++) heartsStr += "❤️";
+for (let i = player.hp; i < getEffectiveMaxHearts(); i++) heartsStr += "🖤";
+document.getElementById("hudHearts").textContent = heartsStr;
+document.getElementById("hudClovers").textContent = p.clovers;
+document.getElementById("hudTimeBadge").textContent = TIME_PHASES.at(timePhase).label;
+const oxyBadge = document.getElementById("hudOxygenBadge");
+oxyBadge.classList.toggle("hidden", currentLocation !== "abyss");
+if (currentLocation === "abyss") document.getElementById("hudOxygen").textContent = Math.round(oxygenLevel) + "%";
+const petBadge = document.getElementById("hudPetBadge"), mount = getMountedPet();
+if (companions.length > 0) {
+petBadge.classList.remove("hidden");
+petBadge.textContent = mount ? ("Riding " + mount.icon + " [G]") : (companions.map((c) => c.icon).join("") + " [G to Ride]");
+} else petBadge.classList.add("hidden");
+const hasJetpack = p.equipped.boots === "milk_jetpack";
+document.getElementById("hudJetpackBadge").classList.toggle("hidden", !hasJetpack);
+if (hasJetpack && player) document.getElementById("hudFuel").textContent = Math.round(player.jetpackFuel) + "%";
+}
+function update() {
+if (screenState !== "playing" || activeDialogue) return;
+const prof = getProfile(), world = WORLDS.find((w) => w.id === prof.selectedWorld) || WORLDS.at(0);
+const activeGrav = currentLocation === "space" ? 0.24 : currentLocation === "abyss" ? 0.16 : world.grav, mount = getMountedPet();
+beltTick = (beltTick + 1) % 24;
+if (cabinPlanterGrowth < 600) cabinPlanterGrowth++;
+if (localEmote && --localEmote.timer <= 0) localEmote = null;
+if (remotePlayer && remotePlayer.emote && --remotePlayer.emote.timer <= 0) remotePlayer.emote = null;
+if (mpConn && mpConn.open && ++mpSyncTick % 2 === 0) {
+mpConn.send({ type: "state", name: prof.name, x: Math.round(player.x), y: Math.round(player.y), facing: player.facing, loc: currentLocation, meleeTimer: player.meleeTimer, emote: localEmote });
+}
+if (++timeTick >= 2700) { timeTick = 0; timePhase = (timePhase + 1) % TIME_PHASES.length; updateHudStats(); }
+if (currentLocation === "mountain" && player.y < -1800) {
+if (++windTimer % 420 === 0) windForce = (Math.random() > 0.5 ? 1 : -1) * 1.45;
+if (windTimer % 420 > 180) windForce = 0;
+} else windForce = 0;
+if (!won) {
+elapsedTime = (performance.now() - startTime) / 1000;
+if (currentLocation === "mountain" && currentGhost.length < 9000 && Math.floor(elapsedTime * 30) > currentGhost.length) currentGhost.push({ x: Math.round(player.x), y: Math.round(player.y), facing: player.facing });
+ghostIdx = Math.floor(elapsedTime * 30);
+}
+if (shakeTimer > 0) shakeTimer--;
+if (player.invuln > 0) player.invuln--;
+if (player.dashCD > 0) player.dashCD--;
+if (player.meleeTimer > 0) player.meleeTimer--;
+if (player.meleeCD > 0) player.meleeCD--;
+if (player.rangedCD > 0) player.rangedCD--;
+let move = 0;
+if (keys["arrowleft"]) { move -= 1; player.facing = -1; }
+if (keys["arrowright"]) { move += 1; player.facing = 1; }
+const hasJetpack = prof.equipped.boots === "milk_jetpack", holdingThrust = keys[" "] || keys["w"] || keys["arrowup"];
+const mountSpeedBonus = mount ? (mount.type === "wolf" || mount.evolved ? 3.2 : 1.8) : 0;
+player.jetpacking = false;
+let onIce = false;
+for (const b of getActiveLedges()) if (b.ice && Math.abs((player.y + player.h) - b.y) < 6 && player.x + player.w > b.x && player.x < b.x + b.w) { onIce = true; break; }
 const friction = onIce ? 0.96 : 0.8;
-if (player.dashTimer > 0) { player.dashTimer--; player.vx = player.facing * 14; player.vy = 0; }
+if (grapple.active) {
+if (!grapple.latched) {
+grapple.x += grapple.vx; grapple.y += grapple.vy; grapple.vy += 0.35;
+for (const b of getActiveLedges()) {
+if (!b.isGround && grapple.x > b.x && grapple.x < b.x + b.w && grapple.y > b.y && grapple.y < b.y + b.h + 10) {
+grapple.latched = true; playSound("mine"); spawnBurst(grapple.x, grapple.y, "#cbd5e1", 8); break;
+}
+}
+if (Math.hypot(grapple.x - player.x, grapple.y - player.y) > 480) grapple.active = false;
+} else {
+const dx = grapple.x - (player.x + 17), dy = grapple.y - (player.y + 17), dist = Math.hypot(dx, dy);
+if (dist < 38 || player.grounded) { grapple.active = false; grapple.latched = false; }
+else { player.vx = (dx / dist) * 14; player.vy = (dy / dist) * 14; player.jumps = 2; }
+}
+} else if (player.dashTimer > 0) { player.dashTimer--; player.vx = player.facing * 14; player.vy = 0; }
 else if (mount && (mount.type === "eagle" || mount.type === "pegasus") && holdingThrust) {
 player.grounded = false;
 const flyMax = mount.type === "pegasus" || mount.evolved ? -9.2 : -8.2;
@@ -1550,6 +1842,483 @@ player.vx = move !== 0 ? player.vx + (move * (player.speed + mountSpeedBonus) - 
 player.vy += activeGrav;
 }
 if (hasJetpack && player.grounded && player.jetpackFuel < 100) { player.jetpackFuel = Math.min(100, player.jetpackFuel + 2.5); updateHudStats(); }
+if (currentLocation === "abyss") {
+player.vy *= 0.92;
+if (holdingThrust) player.vy = Math.max(-6.5, player.vy - 0.65);
+const hasDiveHelm = prof.equipped.armor === "diving_helmet";
+if (!hasDiveHelm) {
+oxygenLevel = Math.max(0, oxygenLevel - 0.14);
+if (oxygenLevel <= 0) { oxygenLevel = 45; damagePlayer(); }
+} else oxygenLevel = 100;
+for (const bb of abyssBubbles) if (Math.hypot(player.x + 17 - bb.x, player.y + 17 - bb.y) < 38) { oxygenLevel = 100; spawnBurst(bb.x, bb.y - 10, "#7dd3fc", 2); }
+updateHudStats();
+}
+player.x += player.vx + windForce;
+if (currentLocation === "mountain" && player.y <= STRATOSPHERE_Y) { enterSpaceDimension(); return; }
+if (currentLocation === "cabin_interior") {
+const cx = canvas.width / 2;
+if (player.x < cx - 245) player.x = cx - 245;
+if (player.x + player.w > cx + 245) player.x = cx + 245 - player.w;
+} else if (currentLocation === "cave" && activeCave) {
+if (player.x < activeCave.leftX + 8) player.x = activeCave.leftX + 8;
+if (activeCave.secretWall && activeCave.secretWall.broken && player.x + player.w > activeCave.rightX - 14) {
+secretMeadow = createSecretMeadow(activeCave.parentPos || savedMountainPos);
+currentLocation = "secret_meadow"; activeCave = null;
+player.x = secretMeadow.exitX + 40; player.y = -34; player.vx = 0; player.vy = 0;
+document.getElementById("hudZoneBadge").textContent = "🌿 Pasture";
+playSound("win"); updateAmbientVolume("happy"); return;
+} else if (player.x + player.w > activeCave.rightX - 8) player.x = activeCave.rightX - 8 - player.w;
+} else if (currentLocation === "secret_meadow" && secretMeadow) {
+if (player.x < secretMeadow.leftX + 8) player.x = secretMeadow.leftX + 8;
+if (player.x + player.w > secretMeadow.rightX - 8) player.x = secretMeadow.rightX - 8 - player.w;
+} else if (currentLocation === "mountain" && player.y >= -60) {
+if (player.x < FOOTHILLS_MIN_X) player.x = FOOTHILLS_MIN_X;
+if (player.x + player.w > FOOTHILLS_MAX_X) player.x = FOOTHILLS_MAX_X - player.w;
+const cx = canvas.width / 2;
+if (player.x < cx - 420) document.getElementById("hudZoneBadge").textContent = "🌊 Abyss Trench & Pasture";
+else if (player.x > cx + 420) document.getElementById("hudZoneBadge").textContent = "🌲 Timberline Quarry";
+else document.getElementById("hudZoneBadge").textContent = "🏔️ Foothills";
+} else if (currentLocation === "mountain") {
+if (player.x < canvas.width / 2 - 640) player.x = canvas.width / 2 - 640;
+if (player.x + player.w > canvas.width / 2 + 640) player.x = canvas.width / 2 + 640 - player.w;
+} else {
+if (player.x < 10) player.x = 10;
+if (player.x + player.w > canvas.width - 40) player.x = canvas.width - 40 - player.w;
+}
+const prevBottom = player.y + player.h;
+player.y += player.vy; player.grounded = false;
+for (const b of getActiveLedges()) {
+if (b.fragile && b.brokenTimer > 0) { b.brokenTimer++; if (b.brokenTimer > 180) b.brokenTimer = 0; continue; }
+if (player.vy >= 0 && player.x + player.w - 6 > b.x && player.x + 6 < b.x + b.w && prevBottom <= b.y + 12 && player.y + player.h >= b.y) {
+player.y = b.y - player.h; player.vy = 0; player.grounded = true;
+player.jumps = (mount && (mount.type === "goat" || mount.evolved)) ? 3 : 2;
+if (b.conveyor) player.x += b.conveyor * 2.2;
+if (b.fragile) {
+b.stepTimer = (b.stepTimer || 0) + 1;
+if (b.stepTimer > 65) { b.brokenTimer = 1; b.stepTimer = 0; spawnBurst(b.x + b.w / 2, b.y + 10, "#94a3b8", 12); }
+}
+break;
+}
+}
+for (let i = 0; i < companions.length; i++) {
+const pet = companions.at(i); pet.facing = player.facing;
+if (i === mountedPetIdx) { pet.x = player.x; pet.y = player.y + 8; }
+else { pet.x += (player.x - player.facing * ((i + 1) * 34) - pet.x) * 0.14; pet.y += (player.y - pet.y) * 0.16; }
+if (pet.atkCD > 0) pet.atkCD--;
+else {
+for (const en of getActiveEnemies()) {
+if (en.alive && Math.hypot(pet.x - en.x, pet.y - en.y) < 85) {
+pet.atkCD = 44; damageEnemy(en, pet.evolved ? 5 : (pet.type === "wolf" ? 4 : 2), pet.facing * 6); break;
+}
+}
+}
+}
+if (currentLocation === "cave" && activeCave && activeCave.springs) {
+for (const sp of activeCave.springs) {
+if (player.x + 17 > sp.x && player.x + 17 < sp.x + sp.w && player.y + 34 >= sp.y) {
+healTick++; if (healTick % 12 === 0) spawnBurst(player.x + 17, player.y + 28, "#7dd3fc", 2);
+if (healTick >= 90 && player.hp < getEffectiveMaxHearts()) { healTick = 0; player.hp++; playSound("clover"); updateHudStats(); }
+}
+}
+}
+if (currentLocation === "secret_meadow" && secretMeadow) {
+for (const cw of secretMeadow.cows) { cw.x += cw.vx; if (cw.x < cw.minX || cw.x > cw.maxX) { cw.vx *= -1; cw.facing = Math.sign(cw.vx); } }
+for (const wm of secretMeadow.wildMounts) { if (!wm.tamed) { wm.x += wm.vx; if (wm.x < wm.minX || wm.x > wm.maxX) { wm.vx *= -1; wm.facing = Math.sign(wm.vx); } } }
+for (const fp of secretMeadow.farmPlots) if (fp.planted && !fp.ready && ++fp.growth >= 420) { fp.ready = true; spawnBurst(fp.x, fp.y - 16, "#facc15", 10); }
+for (const m of secretMeadow.mushrooms) if (Math.hypot(player.x + 17 - m.x, player.y + 34 - m.y) < 34 && player.vy >= -2) { player.vy = -17.2; player.jumps = 2; playSound("steam"); spawnBurst(m.x, m.y - 10, "#f87171", 12); }
+for (const gc of secretMeadow.goldenClovers) { gc.bob += 0.09; if (!gc.collected && Math.hypot(player.x + 17 - gc.x, player.y + 17 - gc.y) < 34) { gc.collected = true; prof.clovers += 4; persistSave(); playSound("win"); spawnBurst(gc.x, gc.y, "#facc15", 14); updateHudStats(); } }
+}
+if (currentLocation === "mountain") {
+for (const fh of foothillHerds) { fh.x += fh.vx; if (fh.x < fh.minX || fh.x > fh.maxX) { fh.vx *= -1; fh.facing = Math.sign(fh.vx); } }
+for (const fc of foothillClovers) { fc.bob += 0.08; if (!fc.collected && Math.hypot(player.x + 17 - fc.x, player.y + 17 - fc.y) < 32) { fc.collected = true; prof.clovers++; persistSave(); playSound("clover"); updateHudStats(); } }
+if (timePhase === 3) for (const mc of moonbloomClovers) { mc.bob += 0.09; if (!mc.collected && Math.hypot(player.x + 17 - mc.x, player.y + 17 - mc.y) < 34) { mc.collected = true; prof.clovers += 5; persistSave(); playSound("win"); spawnBurst(mc.x, mc.y, "#a5b4fc", 16); updateHudStats(); } }
+for (const wa of wildAnimals) if (!wa.tamed) { wa.x += wa.vx; if (wa.x < wa.minX || wa.x > wa.maxX) { wa.vx *= -1; wa.facing = Math.sign(wa.vx); } }
+for (const sv of steamVents) if (Math.hypot(player.x + 17 - sv.x, player.y + 17 - sv.y) < 34 && player.vy > -14) { player.vy = -17.5; player.jumps = 2; playSound("steam"); spawnBurst(sv.x, sv.y, "#cbd5e1", 12); }
+for (const lz of lasers) { lz.timer = (lz.timer + 1) % 160; if (lz.timer < 70 && Math.abs(player.x + 17 - lz.x) < 16 && player.y + player.h > lz.y && player.y < lz.y + lz.len) damagePlayer(); }
+for (const npc of npcs) if (Math.hypot(player.x + 17 - npc.x, player.y + 17 - npc.y) < 58 && activeCamp.meters !== npc.meters) { activeCamp = { x: npc.x - 40, y: npc.y, meters: npc.meters, loc: "mountain" }; player.hp = getEffectiveMaxHearts(); updateHudStats(); playSound("clover"); }
+for (const cl of [...climbers, ...rivalClimbers]) {
+cl.vy += world.grav; const prevClBot = cl.y + 34; cl.y += cl.vy; let clG = false;
+for (const b of rockLedges) if (cl.vy >= 0 && cl.x + 28 > b.x && cl.x + 6 < b.x + b.w && prevClBot <= b.y + 12 && cl.y + 34 >= b.y) { cl.y = b.y - 34; cl.vy = 0; clG = true; break; }
+if (clG && --cl.jumpCD <= 0 && cl.y > SUMMIT_Y + 300) {
+const h = rockLedges.find((b) => !b.isGround && b.y < cl.y - 30 && b.y > cl.y - 140);
+if (h) { const tx = h.x + h.w * 0.5 - 17; cl.facing = tx > cl.x ? 1 : -1; cl.x += (tx - cl.x) * 0.28; cl.vy = -12.4; }
+cl.jumpCD = 85 + Math.floor(Math.random() * 45);
+}
+}
+}
+      if (currentLocation === "space") {
+        for (const sc of spaceCamps) if (Math.hypot(player.x + 17 - sc.x, player.y + 34 - sc.y) < 68) { activeCamp = { x: sc.x, y: sc.y, meters: Math.round(-sc.y / 10), loc: "space", id: sc.id }; player.hp = getEffectiveMaxHearts(); player.jetpackFuel = 100; updateHudStats(); playSound("clover"); openDialogue("🛸", "Orbital Beacon", "Space checkpoint saved!", 0); return true; }
+      }
+      if (currentLocation === "core") {
+        if (Math.hypot(player.x + 17 - (canvas.width / 2), player.y + 34 - 0) < 75) {
+          currentLocation = "mountain"; player.x = mineShaft.x - 40; player.y = -34; player.vx = 0; player.vy = 0; cameraX = 0; cameraY = 0;
+          document.getElementById("hudZoneBadge").textContent = "🏔️ Foothills"; playSound("cave"); updateAmbientVolume("normal"); return true;
+        }
+        for (const cc of coreCamps) if (Math.hypot(player.x + 17 - cc.x, player.y + 34 - cc.y) < 68) { activeCamp = { x: cc.x, y: cc.y, meters: 0, loc: "core", id: cc.id }; player.hp = getEffectiveMaxHearts(); updateHudStats(); playSound("clover"); openDialogue("🌋", "Core Anchor", "Underground checkpoint saved!", 0); return true; }
+      }
+      if (currentLocation === "abyss") {
+        if (Math.hypot(player.x + 17 - (canvas.width / 2), player.y + 34 - 0) < 75) {
+          currentLocation = "mountain"; player.x = FOOTHILLS_MIN_X + 160; player.y = -34; player.vx = 0; player.vy = 0; cameraX = 0; cameraY = 0;
+          document.getElementById("hudZoneBadge").textContent = "🌾 Clover Pasture"; playSound("cave"); updateAmbientVolume("normal"); updateHudStats(); return true;
+        }
+      }
+
+      if (currentLocation === "mountain") {
+        if (player.y >= -60 && player.x < FOOTHILLS_MIN_X + 110) { enterDeepSeaAbyss(); return true; }
+        if (mineShaft && Math.hypot(player.x + 17 - mineShaft.x, player.y + 34 - 0) < 72) { enterMoltenCore(); return true; }
+        for (const ms of mapStones) {
+          if (Math.hypot(player.x + 17 - ms.x, player.y + 34 - ms.y) < 65) {
+            getProfile().mapRevealed = true; persistSave(); playSound("win"); spawnBurst(ms.x, ms.y - 25, "#38bdf8", 18);
+            openDialogue("🗿", "Ancient Map Stone", "Carved mountain routes revealed! Secret Cavern & Summit markers now appear on your altitude bar!", 0);
+            return true;
+          }
+        }
+        for (const rc of rivalClimbers) {
+          if (Math.hypot(player.x + 17 - rc.x, player.y + 17 - rc.y) < 68) {
+            if (!rc.dueled) {
+              rc.dueled = true; addItemToBackpack(rc.reward, 1); getProfile().clovers += 6; persistSave(); updateHudStats(); playSound("win");
+              openDialogue(rc.icon, rc.name + " Bested!", "You out-climbed " + rc.name + " and claimed their " + ITEMS[rc.reward].name + " + 6 🍀!", 0);
+            } else openDialogue(rc.icon, rc.name, "Good climb! See you at the summit.", 0);
+            return true;
+          }
+        }
+        for (const wa of wildAnimals) {
+          if (!wa.tamed && Math.hypot(player.x + 17 - wa.x, player.y + 17 - wa.y) < 68) {
+            if (countItem("glow_berries") > 0) {
+              consumeItem("glow_berries", 1); wa.tamed = true;
+              companions.push({ type: wa.type, name: wa.name, icon: wa.icon, x: wa.x, y: wa.y, facing: wa.facing, atkCD: 0, evolved: false });
+              syncPetsToProfile();
+              playSound("win"); spawnBurst(wa.x, wa.y, "#4ade80", 16); updateHudStats();
+              openDialogue(wa.icon, wa.name + " Tamed & Saved!", "Your pet will stay with you across all future expeditions! Press G to cycle mounts.", 0);
+            } else openDialogue(wa.icon, "Wild " + wa.name, "Hold Glow Berries 🍒 and press F to tame!", 0);
+            return true;
+          }
+        }
+      }
+      if (currentLocation === "secret_meadow" && secretMeadow) {
+        if (Math.hypot(player.x + 17 - secretMeadow.exitX, player.y + 17 - 0) < 65) {
+          currentLocation = "mountain"; player.x = secretMeadow.returnPos.x; player.y = secretMeadow.returnPos.y; player.vx = 0; player.vy = 0;
+          document.getElementById("hudZoneBadge").textContent = "🏔️ Foothills"; playSound("cave"); updateAmbientVolume(); return true;
+        }
+        for (const wm of secretMeadow.wildMounts) {
+          if (!wm.tamed && Math.hypot(player.x + 17 - wm.x, player.y + 17 - wm.y) < 68) {
+            if (countItem("glow_berries") > 0) {
+              consumeItem("glow_berries", 1); wm.tamed = true;
+              companions.push({ type: wm.type, name: wm.name, icon: wm.icon, x: wm.x, y: wm.y, facing: wm.facing, atkCD: 0, evolved: false });
+              syncPetsToProfile();
+              playSound("win"); spawnBurst(wm.x, wm.y, "#facc15", 18); updateHudStats();
+              openDialogue(wm.icon, wm.name + " Tamed & Saved!", wm.type === "pegasus" ? "Press G to ride Pegasus for ultra-fast infinite flight!" : "Press G to ride Dire Wolf for blazing speed & 4-DMG attacks!", 0);
+            } else openDialogue(wm.icon, "Wild " + wm.name, "Hold Glow Berries 🍒 and press F to tame!", 0);
+            return true;
+          }
+        }
+        for (const fp of secretMeadow.farmPlots) {
+          if (Math.hypot(player.x + 17 - fp.x, player.y + 34 - fp.y) < 48) {
+            if (fp.ready) {
+              fp.planted = false; fp.ready = false; fp.growth = 0; fp.tilled = false;
+              getProfile().clovers += 4; addItemToBackpack("clover_seeds", 2); persistSave(); updateHudStats(); playSound("win");
+              spawnBurst(fp.x, fp.y - 16, "#facc15", 16);
+              openDialogue("🌟", "Golden Clover Harvested!", "+4 🍀 Clovers & 2 Golden Clover Seeds!", 0);
+            } else if (fp.tilled && !fp.planted) {
+              if (countItem("clover_seeds") > 0) { consumeItem("clover_seeds", 1); fp.planted = true; fp.growth = 0; playSound("clover"); spawnBurst(fp.x, fp.y - 8, "#4ade80", 10); }
+              else openDialogue("🌱", "Tilled Soil", "Need Golden Clover Seeds 🌱 (buy from the Hermit or open Pasture Chests)!", 0);
+            } else if (!fp.tilled) openDialogue("🌾", "Fertile Soil", "Hit this patch with Z to till, then press F to plant Golden Clover Seeds!", 0);
+            else openDialogue("🌿", "Growing Crop", "Growth: " + Math.round((fp.growth / 420) * 100) + "%", 0);
+            return true;
+          }
+        }
+        if (Math.hypot(player.x + 17 - secretMeadow.shrineX, player.y + 34 - 0) < 62) {
+          const p = getProfile();
+          if (companions.length === 0) openDialogue("⛩️", "Evolution Shrine", "Tame at least one pet first, then offer 15 🍀 here to awaken their Apex Mythic forms!", 0);
+          else if (companions.every((c) => c.evolved)) openDialogue("⛩️", "Apex Squad", "Your pets are already in Apex Mythic Form!", 0);
+          else if (p.clovers >= 15) {
+            p.clovers -= 15; const evo = { calf: "🐃", eagle: "🐉", goat: "🐏", pegasus: "🌟", wolf: "🔥" };
+            companions.forEach((c) => { c.evolved = true; c.icon = evo[c.type] || "🐉"; });
+            syncPetsToProfile(); updateHudStats(); playSound("win"); spawnBurst(secretMeadow.shrineX, -30, "#facc15", 26);
+            openDialogue("⛩️", "APEX EVOLUTION!", "Your pets evolved into Apex Mythic Forms (5 DMG & boosted speed/flight)!", 0);
+          } else openDialogue("⛩️", "Evolution Shrine", "Offer 15 🍀 Clovers to evolve your entire pet squad!", 0);
+          return true;
+        }
+        if (Math.hypot(player.x + 17 - secretMeadow.forgeX, player.y + 34 - 0) < 62) {
+          const p = getProfile();
+          if (countItem("star_sapphire") >= 1 && p.clovers >= 10) {
+            consumeItem("star_sapphire", 1); p.clovers -= 10;
+            const rewardId = (countItem("sunfire_sword") > 0 && countItem("stormcaller_bow") === 0) ? "stormcaller_bow" : "sunfire_sword";
+            addItemToBackpack(rewardId, 1);
+            if (!p.hotbar.includes(rewardId)) { const emp = p.hotbar.indexOf(null); if (emp !== -1) p.hotbar.splice(emp, 1, rewardId); }
+            persistSave(); playSound("win"); spawnBurst(secretMeadow.forgeX, -24, "#fb923c", 22);
+            openDialogue(ITEMS[rewardId].icon, "Mythic Weapon Forged!", "Forged " + ITEMS[rewardId].name + "!", 0);
+          } else openDialogue("⚒️", "Mythic Pasture Forge", "Bring 1 Star-Sapphire 💠 (from Sky-Canopy Islands above) + 10 🍀 Clovers!", 0);
+          return true;
+        }
+        if (Math.hypot(player.x + 17 - secretMeadow.wellX, player.y + 34 - 0) < 62) {
+          const p = getProfile();
+          if (p.clovers >= 5) {
+            p.clovers -= 5; const roll = Math.floor(Math.random() * 3);
+            if (roll === 0 && p.maxHearts < 6) { p.maxHearts++; player.hp = getEffectiveMaxHearts(); openDialogue("⛲", "Wishing Well Blessing", "+1 Permanent Max Heart!", 0); }
+            else if (roll === 1) { p.clovers += 15; openDialogue("⛲", "Golden Jackpot!", "+15 Golden Clovers!", 0); }
+            else { addItemToBackpack("diamond", 2); addItemToBackpack("clover_seeds", 2); openDialogue("⛲", "Treasure Blessing!", "Received 2 Diamonds 💎 & 2 Clover Seeds 🌱!", 0); }
+            persistSave(); updateHudStats(); playSound("win");
+          } else openDialogue("⛲", "Ancient Wishing Well", "Toss 5 🍀 Clovers for a random mythic blessing!", 0);
+          return true;
+        }
+        if (Math.hypot(player.x + 17 - secretMeadow.hermitX, player.y + 34 - 0) < 62) {
+          const p = getProfile();
+          if (p.clovers >= 4) {
+            p.clovers -= 4; addItemToBackpack("clover_seeds", 2); addItemToBackpack("glow_berries", 2); persistSave(); playSound("clover");
+            openDialogue("🧙‍♂️", "Pasture Hermit", "Traded 4 🍀 for 2 Golden Clover Seeds 🌱 & 2 Glow Berries 🍒!", 0);
+          } else openDialogue("🧙‍♂️", "Pasture Hermit", "Trade 4 🍀 Clovers here for Golden Clover Seeds & Glow Berries!", 0);
+          return true;
+        }
+for (const ch of secretMeadow.chests) if (Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 58) { tryOpenChest(ch); return true; }
+return false;
+}
+if (currentLocation === "cave" && activeCave) {
+if (Math.hypot(player.x + 17 - activeCave.exitX, player.y + 17 - 0) < 62) {
+currentLocation = "mountain"; activeCave = null; player.x = savedMountainPos.x; player.y = savedMountainPos.y; player.vx = 0; player.vy = 0;
+projectiles = new Array(); enemyShots = new Array(); document.getElementById("hudZoneBadge").textContent = "🏔️ Ridge"; playSound("cave"); updateAmbientVolume(); return true;
+}
+if (activeCave.berries) {
+for (const br of activeCave.berries) {
+if (!br.harvested && Math.hypot(player.x + 17 - br.x, player.y + 17 - br.y) < 52) {
+br.harvested = true; addItemToBackpack("glow_berries", 2); const p = getProfile();
+if (!p.hotbar.includes("glow_berries")) { const emp = p.hotbar.indexOf(null); if (emp !== -1) p.hotbar.splice(emp, 1, "glow_berries"); }
+persistSave(); playSound("clover"); spawnBurst(br.x, br.y, "#f43f5e", 10); return true;
+}
+}
+}
+for (const npc of activeCave.npcs) {
+if (Math.hypot(player.x + 17 - npc.x, player.y + 17 - npc.y) < 65) {
+if (npc.isFrozenShop) openMerchantShop(true);
+else { const gift = npc.gifted ? 0 : (npc.gift || 0); npc.gifted = true; openDialogue(npc.icon, npc.name, npc.lines.join(" "), gift); }
+return true;
+}
+}
+for (const ch of activeCave.chests) if (Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 58) { tryOpenChest(ch); return true; }
+return false;
+}
+for (const cp of cavePortals) {
+if (Math.hypot(player.x + 17 - cp.x, player.y + 17 - cp.y) < 62) {
+if (cp.sealed) { openDialogue("🪨", "Blocked Cavern Fissure", "A heavy boulder blocks this cave mouth—smash it open with a Pickaxe [Z]!", 0); return true; }
+savedMountainPos = { x: player.x, y: player.y }; currentLocation = "cave"; activeCave = cp.caveData;
+player.x = activeCave.exitX + 35; player.y = -34; player.vx = 0; player.vy = 0; cameraX = 0; cameraY = 0; projectiles = new Array(); enemyShots = new Array();
+const zl = { frozen_merchant: "❄️ Ice Cavern", mini_boss: "👹 Warden Cave", frozen_village: "🏘️ Frozen Village", hot_springs: "♨️ Hot Springs", lush_cave: "🌿 Lush Cave", forked_paths: "🕯️ Deep Tunnels" };
+document.getElementById("hudZoneBadge").textContent = zl[activeCave.type] || "🕯️ Cavern";
+playSound("cave"); updateAmbientVolume(); return true;
+}
+}
+for (const cl of climbers) if (Math.hypot(player.x + 17 - cl.x, player.y + 17 - cl.y) < 68) { const g = cl.gifted ? 0 : cl.gift; cl.gifted = true; openDialogue(cl.icon, cl.name, cl.lines.join(" "), g); return true; }
+for (const npc of npcs) if (Math.hypot(player.x + 17 - npc.x, player.y + 17 - npc.y) < 65) { openMerchantShop(false); return true; }
+for (const ch of getActiveChests()) if (Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 58) { tryOpenChest(ch); return true; }
+return false;
+}
+function tryOpenChest(ch) {
+if (ch.lockedByBoss && activeCave && activeCave.miniBoss && !activeCave.miniBoss.defeated) { openDialogue("🔒", "Sealed Vault", "Defeat the Cave Warden to unseal this chest!", 0); return; }
+openChestModal(ch);
+}
+function damageEnemy(en, dmg, knockVx) {
+en.hp -= dmg; en.hitFlash = 10; en.x += knockVx; spawnBurst(en.x + 15, en.y + 15, "#f87171", 9);
+if (en.hp <= 0) { en.alive = false; getProfile().clovers += 2; persistSave(); playSound("hurt"); spawnBurst(en.x + 15, en.y + 15, "#cbd5e1", 12); updateHudStats(); }
+}
+function damageMiniBoss(mb, dmg) {
+if (mb.hitFlash > 0) return;
+mb.hp -= dmg; mb.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 7; spawnBurst(mb.x + 28, mb.y + 28, "#f87171", 14);
+if (mb.hp <= 0) {
+mb.defeated = true; getProfile().clovers += 8; awardTrophy("warden", "🪓", "Warden's Cleaver");
+persistSave(); playSound("win"); updateAmbientVolume("normal"); spawnBurst(mb.x + 28, mb.y + 28, "#e2e8f0", 24); updateHudStats();
+}
+}
+function damageBoss(dmg, fromNetwork) {
+if (boss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "mountain", dmg });
+boss.hp -= dmg; boss.hitFlash = 14; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 8; spawnBurst(boss.x + 32, boss.y + 32, "#e2e8f0", 14);
+if (boss.hp <= 0) {
+boss.defeated = true; const prof = getProfile(); prof.clovers += 20; addItemToBackpack("space_rocket", 1);
+awardTrophy(boss.worldId, boss.emoji, boss.name + " Trophy");
+if (!prof.hotbar.includes("space_rocket")) { const emp = prof.hotbar.indexOf(null); if (emp !== -1) prof.hotbar.splice(emp, 1, "space_rocket"); }
+persistSave(); playSound("win"); updateAmbientVolume("normal");
+openDialogue("🚀", "Space Rocket Acquired!", "The Summit Guardian dropped a reusable Space Rocket 🚀 & a Boss Trophy for your Cabin!", 0);
+}
+}
+function damageSkyBoss(dmg, fromNetwork) {
+if (skyBoss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "sky", dmg });
+skyBoss.hp -= dmg; skyBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 9; spawnBurst(skyBoss.x + 34, skyBoss.y + 34, "#fde047", 16);
+if (skyBoss.hp <= 0) {
+skyBoss.defeated = true; const prof = getProfile(); prof.clovers += 25; addItemToBackpack("cloud_feather", 2);
+awardTrophy("storm_roc", "🦅", "Storm Roc Plume");
+persistSave(); playSound("win"); updateHudStats();
+openDialogue("🦅", "Storm Roc Defeated!", "Claimed 25 🍀 Clovers, 2 Storm Roc Feathers 🪶, and the Storm Roc Plume trophy!", 0);
+}
+}
+function damageCoreBoss(dmg, fromNetwork) {
+if (coreBoss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "core", dmg });
+coreBoss.hp -= dmg; coreBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 10; spawnBurst(coreBoss.x + 36, coreBoss.y + 36, "#fb923c", 18);
+if (coreBoss.hp <= 0) {
+coreBoss.defeated = true; const prof = getProfile(); prof.clovers += 30; addItemToBackpack("magma_core", 3);
+awardTrophy("core_dragon", "🐉", "Core Dragon Fang");
+persistSave(); playSound("win"); updateAmbientVolume("normal"); updateHudStats();
+openDialogue("🐉", "Core Dragon Defeated!", "Claimed 30 🍀 Clovers, 3 Magma Cores 🌋, and the Core Dragon Fang trophy!", 0);
+}
+}
+function damageAbyssBoss(dmg, fromNetwork) {
+if (abyssBoss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "abyss", dmg });
+abyssBoss.hp -= dmg; abyssBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 10; spawnBurst(abyssBoss.x + 36, abyssBoss.y + 36, "#38bdf8", 18);
+if (abyssBoss.hp <= 0) {
+abyssBoss.defeated = true; const prof = getProfile(); prof.clovers += 35; addItemToBackpack("abyss_pearl", 3);
+awardTrophy("kraken_bull", "🐙", "Kraken Tentacle Trophy");
+persistSave(); playSound("win"); updateAmbientVolume("normal"); updateHudStats();
+openDialogue("🐙", "Kraken Bull Defeated!", "Claimed 35 🍀 Clovers, 3 Abyssal Pearls 🔮 (craft the Kraken Trident!), and a Cabin Trophy!", 0);
+}
+}
+function damageSpaceBoss(dmg, fromNetwork) {
+if (spaceBoss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "space", dmg });
+spaceBoss.hp -= dmg; spaceBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 10; spawnBurst(spaceBoss.x + 36, spaceBoss.y + 36, "#fbbf24", 18);
+if (spaceBoss.hp <= 0) {
+spaceBoss.defeated = true; won = true; const prof = getProfile(); prof.clovers += 40;
+awardTrophy("cosmic_emperor", "👑", "Cosmic Emperor Crown");
+if (!prof.bestTime || elapsedTime < prof.bestTime) { prof.bestTime = elapsedTime; prof.bestGhost = currentGhost; }
+persistSave(); playSound("win"); updateAmbientVolume("victory");
+document.getElementById("vicTime").textContent = elapsedTime.toFixed(1) + "s";
+document.getElementById("vicBest").textContent = prof.bestTime.toFixed(1) + "s";
+document.getElementById("victoryScreen").classList.remove("hidden");
+}
+}
+function damagePlayer() {
+if (player.invuln > 0 || player.dashTimer > 0) return;
+player.hp--; player.invuln = 65; player.vy = -7; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 12;
+spawnBurst(player.x + 17, player.y + 17, "#ef4444", 12); updateHudStats();
+if (player.hp <= 0) respawnBasecamp();
+}
+function respawnBasecamp() {
+currentLocation = activeCamp.loc || "mountain"; activeCave = null; grapple.active = false; oxygenLevel = 100;
+document.getElementById("hudZoneBadge").textContent = currentLocation === "space" ? "🪐 Outer Space" : currentLocation === "core" ? "🌋 Molten Core" : currentLocation === "abyss" ? "🌊 Deep-Sea Abyss" : "🏔️ Foothills";
+player.x = activeCamp.x - 17; player.y = activeCamp.y - 34; player.vx = 0; player.vy = 0;
+player.hp = getEffectiveMaxHearts(); player.jetpackFuel = 100; player.invuln = 60;
+cameraX = 0; cameraY = Math.min(0, player.y + canvas.height * 0.45);
+if (boss && !boss.defeated) { boss.active = false; boss.hp = boss.maxHp; boss.x = canvas.width / 2 - 32; boss.state = "idle"; }
+enemyShots = new Array(); updateHudStats(); updateAmbientVolume();
+}
+function updateHudStats() {
+const p = getProfile(); let heartsStr = "";
+for (let i = 0; i < player.hp; i++) heartsStr += "❤️";
+for (let i = player.hp; i < getEffectiveMaxHearts(); i++) heartsStr += "🖤";
+document.getElementById("hudHearts").textContent = heartsStr;
+document.getElementById("hudClovers").textContent = p.clovers;
+document.getElementById("hudTimeBadge").textContent = TIME_PHASES.at(timePhase).label;
+document.getElementById("hudOxygenBadge").classList.toggle("hidden", currentLocation !== "abyss");
+if (currentLocation === "abyss") document.getElementById("hudOxygen").textContent = Math.round(oxygenLevel) + "%";
+const petBadge = document.getElementById("hudPetBadge"), mount = getMountedPet();
+if (companions.length > 0) {
+petBadge.classList.remove("hidden");
+petBadge.textContent = mount ? ("Riding " + mount.icon + " [G]") : (companions.map((c) => c.icon).join("") + " [G to Ride]");
+} else petBadge.classList.add("hidden");
+const hasJetpack = p.equipped.boots === "milk_jetpack";
+document.getElementById("hudJetpackBadge").classList.toggle("hidden", !hasJetpack);
+if (hasJetpack && player) document.getElementById("hudFuel").textContent = Math.round(player.jetpackFuel) + "%";
+}
+function update() {
+if (screenState !== "playing" || activeDialogue) return;
+const prof = getProfile(), world = WORLDS.find((w) => w.id === prof.selectedWorld) || WORLDS.at(0);
+const activeGrav = (currentLocation === "space" || currentLocation === "abyss") ? 0.22 : world.grav, mount = getMountedPet();
+beltTick = (beltTick + 1) % 24;
+if (cabinPlanterGrowth < 600) cabinPlanterGrowth++;
+if (localEmote && --localEmote.timer <= 0) localEmote = null;
+if (remotePlayer && remotePlayer.emote && --remotePlayer.emote.timer <= 0) remotePlayer.emote = null;
+if (mpConn && mpConn.open && ++mpSyncTick % 2 === 0) {
+mpConn.send({
+type: "state",
+name: prof.name,
+x: Math.round(player.x),
+y: Math.round(player.y),
+facing: player.facing,
+loc: currentLocation,
+meleeTimer: player.meleeTimer,
+emote: localEmote
+});
+}
+if (++timeTick >= 2700) {
+timeTick = 0;
+timePhase = (timePhase + 1) % TIME_PHASES.length;
+updateHudStats();
+}
+if (currentLocation === "mountain" && player.y < -1800) {
+if (++windTimer % 420 === 0) windForce = (Math.random() > 0.5 ? 1 : -1) * 1.45;
+if (windTimer % 420 > 180) windForce = 0;
+} else windForce = 0;
+if (!won) {
+elapsedTime = (performance.now() - startTime) / 1000;
+if (currentLocation === "mountain" && currentGhost.length < 9000 && Math.floor(elapsedTime * 30) > currentGhost.length) currentGhost.push({ x: Math.round(player.x), y: Math.round(player.y), facing: player.facing });
+ghostIdx = Math.floor(elapsedTime * 30);
+}
+if (shakeTimer > 0) shakeTimer--;
+if (player.invuln > 0) player.invuln--;
+if (player.dashCD > 0) player.dashCD--;
+if (player.meleeTimer > 0) player.meleeTimer--;
+if (player.meleeCD > 0) player.meleeCD--;
+if (player.rangedCD > 0) player.rangedCD--;
+let move = 0;
+if (keys["arrowleft"]) { move -= 1; player.facing = -1; }
+if (keys["arrowright"]) { move += 1; player.facing = 1; }
+const hasJetpack = prof.equipped.boots === "milk_jetpack", holdingThrust = keys[" "] || keys["w"] || keys["arrowup"];
+const mountSpeedBonus = mount ? (mount.type === "wolf" || mount.evolved ? 3.2 : 1.8) : 0;
+player.jetpacking = false;
+let onIce = false;
+for (const b of getActiveLedges()) {
+if (b.ice && Math.abs((player.y + player.h) - b.y) < 6 && player.x + player.w > b.x && player.x < b.x + b.w) { onIce = true; break; }
+}
+const friction = onIce ? 0.96 : 0.8;
+if (grapple.active) {
+if (!grapple.latched) {
+grapple.x += grapple.vx; grapple.y += grapple.vy; grapple.vy += 0.35;
+for (const b of getActiveLedges()) {
+if (!b.isGround && grapple.x > b.x && grapple.x < b.x + b.w && grapple.y > b.y && grapple.y < b.y + b.h + 10) {
+grapple.latched = true; playSound("mine"); spawnBurst(grapple.x, grapple.y, "#cbd5e1", 8); break;
+}
+}
+if (Math.hypot(grapple.x - player.x, grapple.y - player.y) > 460) grapple.active = false;
+} else {
+const dx = grapple.x - (player.x + 17), dy = grapple.y - (player.y + 17), dist = Math.hypot(dx, dy);
+if (dist < 38 || player.grounded) { grapple.active = false; grapple.latched = false; }
+else { player.vx = (dx / dist) * 13.5; player.vy = (dy / dist) * 13.5; player.jumps = 2; }
+}
+}
+if (!grapple.latched) {
+if (player.dashTimer > 0) { player.dashTimer--; player.vx = player.facing * 14; player.vy = 0; }
+else if (currentLocation === "abyss") {
+player.vx = move !== 0 ? player.vx + (move * (player.speed + mountSpeedBonus) - player.vx) * 0.2 : player.vx * 0.88;
+player.vy = holdingThrust ? Math.max(-6.5, player.vy - 0.65) : (player.vy + activeGrav) * 0.94;
+} else if (mount && (mount.type === "eagle" || mount.type === "pegasus") && holdingThrust) {
+player.grounded = false;
+const flyMax = mount.type === "pegasus" || mount.evolved ? -9.2 : -8.2;
+player.vy = Math.max(flyMax, player.vy - 0.98);
+player.vx = move !== 0 ? player.vx + (move * (player.speed + mountSpeedBonus + 1.0) - player.vx) * 0.25 : player.vx * friction;
+spawnBurst(player.x + 17, player.y + 30, mount.type === "pegasus" ? "#facc15" : "#cbd5e1", 1);
+} else if (hasJetpack && !player.grounded && holdingThrust && player.jetpackFuel > 0) {
+player.jetpacking = true; player.jetpackFuel = Math.max(0, player.jetpackFuel - 1.1);
+player.vy = Math.max(-7.5, player.vy - 0.88);
+player.vx = move !== 0 ? player.vx + (move * (player.speed + 1.2) - player.vx) * 0.25 : player.vx * friction;
+spawnBurst(player.x + 17, player.y + 34, "#ffffff", 1);
+if (++jetSoundTick % 7 === 0) playSound("jetpack");
+updateHudStats();
+} else {
+player.vx = move !== 0 ? player.vx + (move * (player.speed + mountSpeedBonus) - player.vx) * (onIce ? 0.08 : 0.25) : player.vx * friction;
+player.vy += activeGrav;
+}
+}
+if (hasJetpack && player.grounded && player.jetpackFuel < 100) { player.jetpackFuel = Math.min(100, player.jetpackFuel + 2.5); updateHudStats(); }
+if (currentLocation === "abyss") {
+const hasDiveHelm = prof.equipped.armor === "diving_helmet";
+if (!hasDiveHelm) {
+oxygenLevel = Math.max(0, oxygenLevel - 0.12);
+if (oxygenLevel <= 0) { oxygenLevel = 45; damagePlayer(); }
+} else oxygenLevel = 100;
+for (const bb of abyssBubbles) if (Math.hypot(player.x + 17 - bb.x, player.y + 17 - bb.y) < 38) { oxygenLevel = 100; spawnBurst(bb.x, bb.y - 10, "#7dd3fc", 2); }
+updateHudStats();
+}
 player.x += player.vx + windForce;
 if (currentLocation === "mountain" && player.y <= STRATOSPHERE_Y) { enterSpaceDimension(); return; }
 if (currentLocation === "cabin_interior") {
@@ -1668,8 +2437,10 @@ const pr = projectiles.at(i); pr.x += pr.vx; pr.y += (pr.vy || 0); pr.life--; le
 for (const en of getActiveEnemies()) if (en.alive && pr.x > en.x && pr.x < en.x + en.w && pr.y > en.y && pr.y < en.y + en.h) { damageEnemy(en, pr.dmg, Math.sign(pr.vx) * 5); if (!pr.piercing) { hit = true; break; } }
 if (!hit && currentLocation === "cave" && activeCave && activeCave.miniBoss && !activeCave.miniBoss.defeated) { const mb = activeCave.miniBoss; if (pr.x > mb.x && pr.x < mb.x + mb.w && pr.y > mb.y && pr.y < mb.y + mb.h) { damageMiniBoss(mb, pr.dmg); if (!pr.piercing) hit = true; } }
 if (!hit && currentLocation === "mountain" && boss && boss.active && !boss.defeated && pr.x > boss.x && pr.x < boss.x + boss.w && pr.y > boss.y && pr.y < boss.y + boss.h) { damageBoss(pr.dmg); if (!pr.piercing) hit = true; }
+if (!hit && currentLocation === "mountain" && skyBoss && !skyBoss.defeated && pr.x > skyBoss.x && pr.x < skyBoss.x + skyBoss.w && pr.y > skyBoss.y && pr.y < skyBoss.y + skyBoss.h) { damageSkyBoss(pr.dmg); if (!pr.piercing) hit = true; }
 if (!hit && currentLocation === "space" && spaceBoss && !spaceBoss.defeated && pr.x > spaceBoss.x && pr.x < spaceBoss.x + spaceBoss.w && pr.y > spaceBoss.y && pr.y < spaceBoss.y + spaceBoss.h) { damageSpaceBoss(pr.dmg); if (!pr.piercing) hit = true; }
 if (!hit && currentLocation === "core" && coreBoss && !coreBoss.defeated && pr.x > coreBoss.x && pr.x < coreBoss.x + coreBoss.w && pr.y > coreBoss.y && pr.y < coreBoss.y + coreBoss.h) { damageCoreBoss(pr.dmg); if (!pr.piercing) hit = true; }
+if (!hit && currentLocation === "abyss" && abyssBoss && !abyssBoss.defeated && pr.x > abyssBoss.x && pr.x < abyssBoss.x + abyssBoss.w && pr.y > abyssBoss.y && pr.y < abyssBoss.y + abyssBoss.h) { damageAbyssBoss(pr.dmg); if (!pr.piercing) hit = true; }
 if (hit || pr.life <= 0) projectiles.splice(i, 1);
 }
 for (let i = enemyShots.length - 1; i >= 0; i--) {
@@ -1704,6 +2475,12 @@ if (boss.worldId === "cheddar" || boss.worldId === "spacemilk") enemyShots.push(
 if (player.x + 28 > boss.x && player.x + 6 < boss.x + boss.w && player.y + 30 > boss.y && player.y + 6 < boss.y + boss.h) damagePlayer();
 }
 }
+if (currentLocation === "mountain" && skyBoss && !skyBoss.defeated) {
+if (skyBoss.hitFlash > 0) skyBoss.hitFlash--; skyBoss.x += skyBoss.vx;
+if (skyBoss.x <= skyBoss.leftWall || skyBoss.x + skyBoss.w >= skyBoss.rightWall) { skyBoss.vx *= -1; skyBoss.facing = Math.sign(skyBoss.vx); }
+if (Math.abs(player.y - skyBoss.y) < 180 && --skyBoss.shootCD <= 0) { skyBoss.shootCD = 65; enemyShots.push({ x: skyBoss.x + 34, y: skyBoss.y + 36, vx: (player.x < skyBoss.x ? -1 : 1) * 6.5, vy: 0, life: 95 }); }
+if (player.x + 28 > skyBoss.x && player.x + 6 < skyBoss.x + skyBoss.w && player.y + 30 > skyBoss.y && player.y + 6 < skyBoss.y + skyBoss.h) damagePlayer();
+}
 if (currentLocation === "space" && spaceBoss && !spaceBoss.defeated) {
 if (spaceBoss.hitFlash > 0) spaceBoss.hitFlash--; spaceBoss.x += spaceBoss.vx;
 if (spaceBoss.x <= spaceBoss.leftWall || spaceBoss.x + spaceBoss.w >= spaceBoss.rightWall) { spaceBoss.vx *= -1; spaceBoss.facing = Math.sign(spaceBoss.vx); }
@@ -1716,29 +2493,36 @@ if (coreBoss.x <= coreBoss.leftWall || coreBoss.x + coreBoss.w >= coreBoss.right
 if (player.y >= CORE_BOTTOM_Y - 180 && --coreBoss.shootCD <= 0) { coreBoss.shootCD = 62; enemyShots.push({ x: coreBoss.x + 36, y: coreBoss.y + 38, vx: (player.x < coreBoss.x ? -1 : 1) * 6.5, vy: 0, life: 95 }); }
 if (player.x + 28 > coreBoss.x && player.x + 6 < coreBoss.x + coreBoss.w && player.y + 30 > coreBoss.y && player.y + 6 < coreBoss.y + coreBoss.h) damagePlayer();
 }
+if (currentLocation === "abyss" && abyssBoss && !abyssBoss.defeated) {
+if (abyssBoss.hitFlash > 0) abyssBoss.hitFlash--; abyssBoss.x += abyssBoss.vx;
+if (abyssBoss.x <= abyssBoss.leftWall || abyssBoss.x + abyssBoss.w >= abyssBoss.rightWall) { abyssBoss.vx *= -1; abyssBoss.facing = Math.sign(abyssBoss.vx); }
+if (player.y >= 1880 && --abyssBoss.shootCD <= 0) { abyssBoss.shootCD = 58; enemyShots.push({ x: abyssBoss.x + 36, y: abyssBoss.y + 38, vx: (player.x < abyssBoss.x ? -1 : 1) * 6.5, vy: 0, life: 95 }); }
+if (player.x + 28 > abyssBoss.x && player.x + 6 < abyssBoss.x + abyssBoss.w && player.y + 30 > abyssBoss.y && player.y + 6 < abyssBoss.y + abyssBoss.h) damagePlayer();
+}
 for (const c of getActiveClovers()) { c.bob += 0.08; if (!c.collected && Math.hypot(player.x + 17 - c.x, player.y + 17 - c.y) < 32) { c.collected = true; prof.clovers++; persistSave(); playSound("clover"); updateHudStats(); } }
 for (let i = particles.length - 1; i >= 0; i--) { const pt = particles.at(i); pt.x += pt.vx; pt.y += pt.vy; if (--pt.life <= 0) particles.splice(i, 1); }
 const targetCamX = (currentLocation === "mountain" && player.y >= -120) ? (player.x + 17 - canvas.width / 2) : 0;
 cameraX += (targetCamX - cameraX) * 0.12;
-const targetCamY = (currentLocation === "mountain" && boss && boss.active && !boss.defeated) ? SUMMIT_Y + canvas.height * 0.35 : (currentLocation === "core" ? player.y + canvas.height * 0.25 : Math.min(0, player.y + canvas.height * 0.45));
+const targetCamY = (currentLocation === "mountain" && boss && boss.active && !boss.defeated) ? SUMMIT_Y + canvas.height * 0.35 : ((currentLocation === "core" || currentLocation === "abyss") ? player.y + canvas.height * 0.25 : Math.min(0, player.y + canvas.height * 0.45));
 cameraY += (targetCamY - cameraY) * 0.1;
 if ((currentLocation === "mountain" || currentLocation === "space") && player.y - cameraY > 160) respawnBasecamp();
-if (currentLocation === "core" && player.y > CORE_BOTTOM_Y + 180) respawnBasecamp();
+if ((currentLocation === "core" || currentLocation === "abyss") && player.y > 2280) respawnBasecamp();
 document.getElementById("hudTimer").textContent = elapsedTime.toFixed(1) + "s";
 }
 function drawLedgeBlock(b, theme) {
 if (b.fragile && b.brokenTimer > 0) return;
 if (b.isGround) {
-ctx.fillStyle = theme === "meadow" ? "#15803d" : (theme === "cave" ? "#181d26" : (theme === "core" ? "#450a0a" : "#293241")); ctx.fillRect(b.x, b.y, b.w, b.h);
-ctx.fillStyle = theme === "meadow" ? "#4ade80" : (theme === "cave" ? "#475569" : (theme === "core" ? "#f97316" : "#64748b")); ctx.fillRect(b.x, b.y, b.w, 8); return;
+ctx.fillStyle = theme === "meadow" ? "#15803d" : (theme === "cave" ? "#181d26" : (theme === "core" ? "#450a0a" : (theme === "abyss" ? "#0c4a6e" : "#293241"))); ctx.fillRect(b.x, b.y, b.w, b.h);
+ctx.fillStyle = theme === "meadow" ? "#4ade80" : (theme === "cave" ? "#475569" : (theme === "core" ? "#f97316" : (theme === "abyss" ? "#38bdf8" : "#64748b"))); ctx.fillRect(b.x, b.y, b.w, 8); return;
 }
 ctx.fillStyle = "#14181f";
 if (b.strut === "left" || b.strut === "both") { ctx.beginPath(); ctx.moveTo(b.x, b.y + b.h); ctx.lineTo(b.x + 34, b.y + b.h); ctx.lineTo(b.x, b.y + b.h + 36); ctx.closePath(); ctx.fill(); }
 if (b.strut === "right" || b.strut === "both") { ctx.beginPath(); ctx.moveTo(b.x + b.w, b.y + b.h); ctx.lineTo(b.x + b.w - 34, b.y + b.h); ctx.lineTo(b.x + b.w, b.y + b.h + 36); ctx.closePath(); ctx.fill(); }
-ctx.fillStyle = b.ice ? "#0284c7" : (b.fragile ? "#57534e" : (theme === "space" ? "#1e1b4b" : (theme === "core" ? "#450a0a" : "#1e242e")));
+ctx.fillStyle = b.ice ? "#0284c7" : (b.fragile ? "#57534e" : (theme === "space" ? "#1e1b4b" : (theme === "core" ? "#450a0a" : (theme === "abyss" ? "#0c4a6e" : "#1e242e"))));
 ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 6); ctx.fill();
 ctx.strokeStyle = "#0f131a"; ctx.lineWidth = 2; ctx.stroke();
-ctx.fillStyle = b.ice ? "#bae6fd" : (b.fragile ? "#a8a29e" : (theme === "space" ? "#a5b4fc" : (theme === "core" ? "#fb923c" : (theme === "meadow" ? "#4ade80" : (theme === "lush" ? "#22c55e" : (theme === "cave" ? "#94a3b8" : "#cbd5e1"))))));
+ctx.fillStyle = b.ice ? "#bae6fd" : (b.fragile ? "#a8a29e" : (theme === "space" ? "#a5b4fc" : (theme === "core" ? "#fb923c" : (theme === "abyss" ? "#7dd3fc" : (theme === "meadow" ? "#4ade80" : (theme === "lush" ? "#22c55e" : (theme === "cave" ? "#94a3b8"
+: "#cbd5e1")))))));
 ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, 7, 4); ctx.fill();
 if (b.conveyor) { ctx.fillStyle = "#334155"; const shift = (beltTick * b.conveyor + 24) % 16; for (let tx = b.x + 8 + shift; tx < b.x + b.w - 8; tx += 16) ctx.fillRect(tx, b.y + 2, 6, 3); }
 }
@@ -1775,6 +2559,7 @@ const tp = TIME_PHASES.at(timePhase);
 const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
 if (currentLocation === "space") { grad.addColorStop(0, "#03050a"); grad.addColorStop(1, "#1e1b4b"); }
 else if (currentLocation === "core") { grad.addColorStop(0, "#1c0505"); grad.addColorStop(1, "#7f1d1d"); }
+else if (currentLocation === "abyss") { grad.addColorStop(0, "#082f49"); grad.addColorStop(1, "#020617"); }
 else if (currentLocation === "cabin_interior") { grad.addColorStop(0, "#291509"); grad.addColorStop(1, "#451a03"); }
 else if (currentLocation === "secret_meadow") { grad.addColorStop(0, "#0284c7"); grad.addColorStop(1, "#bae6fd"); }
 else if (currentLocation === "cave") { grad.addColorStop(0, "#0b0e14"); grad.addColorStop(1, "#18202c"); }
@@ -1794,10 +2579,28 @@ ctx.fillStyle = "#1c1917"; ctx.fillRect(cx - 30, -70, 60, 70);
 ctx.font = "34px serif"; ctx.textAlign = "center"; ctx.fillText("🔥", cx, -12);
 ctx.fillStyle = "#991b1b"; ctx.fillRect(cx + 115, -26, 72, 26);
 ctx.fillStyle = "#f8fafc"; ctx.fillRect(cx + 162, -34, 22, 12);
+ctx.font = "28px serif";
+ctx.fillText("⚒️", cx - 105, -4);
+ctx.fillText(cabinPlanterGrowth >= 600 ? "🍀" : "🌱", cx - 35, -4);
+ctx.fillStyle = "#38bdf8"; ctx.fillRect(cx + 38, -8, 44, 8);
+ctx.fillText("🌀", cx + 60, -12);
 for (let i = 0; i < prof.trophies.length; i++) {
 const tr = prof.trophies.at(i), tx = cx - 140 + i * 68;
 ctx.fillStyle = "#78350f"; ctx.fillRect(tx - 18, -165, 36, 36);
 ctx.font = "24px serif"; ctx.fillText(tr.icon, tx, -138);
+}
+} else if (currentLocation === "abyss") {
+for (const b of abyssLedges) drawLedgeBlock(b, "abyss");
+drawJaggedCavern(canvas.width / 2, 0, "forked_paths", false, true);
+ctx.font = "24px serif"; ctx.textAlign = "center";
+for (const bb of abyssBubbles) ctx.fillText("🫧", bb.x, bb.y);
+for (const prl of abyssPearls) if (!prl.mined) ctx.fillText("🔮", prl.x, prl.y);
+for (const clv of abyssClovers) if (!clv.collected) ctx.fillText("🍀", clv.x, clv.y + Math.sin(clv.bob) * 3);
+if (abyssBoss && !abyssBoss.defeated) {
+ctx.save(); ctx.translate(abyssBoss.x + 36, abyssBoss.y + 36); if (abyssBoss.hitFlash > 0) ctx.globalAlpha = 0.5; ctx.scale(-abyssBoss.facing, 1);
+ctx.font = "68px serif"; ctx.fillText(abyssBoss.emoji, 0, 24); ctx.restore();
+ctx.fillStyle = "rgba(15, 23, 42, 0.85)"; ctx.fillRect(abyssBoss.x - 16, abyssBoss.y - 24, 104, 8);
+ctx.fillStyle = "#38bdf8"; ctx.fillRect(abyssBoss.x - 16, abyssBoss.y - 24, 104 * (abyssBoss.hp / abyssBoss.maxHp), 8);
 }
 } else if (currentLocation === "core") {
 for (const b of coreLedges) drawLedgeBlock(b, "core");
@@ -1894,14 +2697,16 @@ const mtnGrad = ctx.createLinearGradient(0, layer.peakY, 0, 0); mtnGrad.addColor
 ctx.fillStyle = mtnGrad; ctx.fill(); ctx.restore();
 }
 }
-for (const b of rockLedges)
-drawLedgeBlock(b, "mountain");
+for (const b of rockLedges) drawLedgeBlock(b, "mountain");
+for (const b of skyIslands) drawLedgeBlock(b, "space");
 for (const cp of cavePortals) drawJaggedCavern(cp.x, cp.y, cp.style, cp.sealed, false);
 for (const tr of foothillTrees) if (!tr.cut) { ctx.fillStyle = "#78350f"; ctx.fillRect(tr.x - 8, tr.y - 46, 16, 46); ctx.fillStyle = "#14532d"; ctx.beginPath(); ctx.moveTo(tr.x - 28, tr.y - 40); ctx.lineTo(tr.x, tr.y - 96); ctx.lineTo(tr.x + 28, tr.y - 40); ctx.closePath(); ctx.fill(); }
 for (const ore of foothillOres) if (!ore.mined) { ctx.fillStyle = "#334155"; ctx.beginPath(); ctx.arc(ore.x, ore.y + 14, 18, Math.PI, 0); ctx.fill(); ctx.fillStyle = ore.type === "iron_ore" ? "#e2e8f0" : "#94a3b8"; ctx.fillRect(ore.x - 6, ore.y + 2, 5, 5); ctx.fillRect(ore.x + 3, ore.y + 5, 5, 5); }
 for (const ru of foothillRuins) { ctx.fillStyle = "#475569"; ctx.fillRect(ru.x - 32, -48, 12, 48); ctx.fillRect(ru.x + 20, -48, 12, 48); ctx.fillRect(ru.x - 38, -56, 76, 10); }
 ctx.textAlign = "center"; ctx.font = "30px serif";
 for (const ms of mapStones) ctx.fillText("🗿", ms.x, -4);
+drawJaggedCavern(FOOTHILLS_MIN_X + 60, 0, "lush_cave", false, false);
+ctx.fillText("🌊", FOOTHILLS_MIN_X + 60, -4);
 if (mineShaft) { drawJaggedCavern(mineShaft.x, 0, "forked_paths", false, false); ctx.fillText("🛤️", mineShaft.x, -4); }
 for (const fh of foothillHerds) { ctx.save(); ctx.translate(fh.x + 17, fh.y + 17); ctx.scale(-fh.facing, 1); ctx.font = "32px serif"; ctx.fillText("🐄", 0, 12); ctx.restore(); }
 ctx.font = "22px serif";
@@ -1919,11 +2724,15 @@ const active = lz.timer < 70; ctx.fillStyle = "#334155"; ctx.fillRect(lz.x - 8, 
 if (active) { ctx.strokeStyle = "#f87171"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(lz.x, lz.y); ctx.lineTo(lz.x, lz.y + lz.len); ctx.stroke(); }
 else if (lz.timer > 135) { ctx.strokeStyle = "rgba(248, 113, 113, 0.35)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(lz.x, lz.y); ctx.lineTo(lz.x, lz.y + lz.len); ctx.stroke(); }
 }
-ctx.font = "28px serif"; for (const ch of chests) ctx.fillText(ch.opened ? "📭" : "🧰", ch.x, ch.y - 4);
+ctx.font = "28px serif"; for (const ch of getActiveChests()) ctx.fillText(ch.opened ? "📭" : "🧰", ch.x, ch.y - 4);
 for (const npc of npcs) { ctx.fillText("🔥", npc.x - 42, npc.y - 4); ctx.fillText("🧑‍🌾", npc.x, npc.y - 4); }
 for (const cl of [...climbers, ...rivalClimbers]) { ctx.save(); ctx.translate(cl.x + 17, cl.y + 17); ctx.scale(-cl.facing, 1); ctx.font = "30px serif"; ctx.fillText(cl.icon, 0, 11); ctx.restore(); }
 for (const wa of wildAnimals) if (!wa.tamed) { ctx.save(); ctx.translate(wa.x + 15, wa.y + 15); ctx.scale(-wa.facing, 1); ctx.font = "28px serif"; ctx.fillText(wa.icon, 0, 10); ctx.restore(); }
-ctx.font = "20px serif"; for (const c of clovers) if (!c.collected) ctx.fillText("🍀", c.x, c.y + Math.sin(c.bob) * 3);
+ctx.font = "20px serif"; for (const c of getActiveClovers()) if (!c.collected) ctx.fillText("🍀", c.x, c.y + Math.sin(c.bob) * 3);
+if (skyBoss && !skyBoss.defeated) {
+ctx.save(); ctx.translate(skyBoss.x + 34, skyBoss.y + 34); if (skyBoss.hitFlash > 0) ctx.globalAlpha = 0.5; ctx.scale(-skyBoss.facing, 1); ctx.font = "64px serif"; ctx.fillText(skyBoss.emoji, 0, 22); ctx.restore();
+ctx.fillStyle = "rgba(15, 23, 42, 0.8)"; ctx.fillRect(skyBoss.x - 14, skyBoss.y - 20, 96, 8); ctx.fillStyle = "#fde047"; ctx.fillRect(skyBoss.x - 14, skyBoss.y - 20, 96 * (skyBoss.hp / skyBoss.maxHp), 8);
+}
 if (boss && !boss.defeated) {
 ctx.save(); ctx.translate(boss.x + 32, boss.y + 32); if (boss.hitFlash > 0) ctx.globalAlpha = 0.5; ctx.scale(-boss.facing, 1); ctx.font = "60px serif"; ctx.fillText(boss.emoji, 0, 22); ctx.restore();
 if (boss.active) { ctx.fillStyle = "rgba(15, 23, 42, 0.8)"; ctx.fillRect(boss.x - 16, boss.y - 20, 96, 8); ctx.fillStyle = "#f87171"; ctx.fillRect(boss.x - 16, boss.y - 20, 96 * (boss.hp / boss.maxHp), 8); }
@@ -1932,6 +2741,11 @@ if (saveData.settings.ghost && prof.bestGhost && prof.bestGhost.length > 0) {
 const gf = prof.bestGhost.at(Math.min(ghostIdx, prof.bestGhost.length - 1));
 if (gf) { ctx.save(); ctx.globalAlpha = 0.25; ctx.translate(gf.x + 17, gf.y + 17); ctx.scale(-gf.facing, 1); ctx.font = "34px serif"; ctx.fillText("🐮", 0, 12); ctx.restore(); }
 }
+}
+if (grapple.active) {
+ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 3; ctx.beginPath();
+ctx.moveTo(player.x + 17, player.y + 17); ctx.lineTo(grapple.x, grapple.y); ctx.stroke();
+ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(grapple.x, grapple.y, 5, 0, Math.PI * 2); ctx.fill();
 }
 ctx.textAlign = "center";
 for (const cb of cabins) {
@@ -2001,11 +2815,11 @@ rad.addColorStop(0, "rgba(2, 6, 23, 0)");
 rad.addColorStop(1, "rgba(2, 6, 23, " + tp.dark + ")");
 ctx.fillStyle = rad; ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
-if (currentLocation === "mountain" || currentLocation === "space" || currentLocation === "core") {
-const curProg = currentLocation === "space" ? Math.max(0, Math.min(1, -player.y / -SPACE_TOP_Y)) : currentLocation === "core" ? Math.max(0, Math.min(1, player.y / CORE_BOTTOM_Y)) : progress;
+if (currentLocation === "mountain" || currentLocation === "space" || currentLocation === "core" || currentLocation === "abyss") {
+const curProg = currentLocation === "space" ? Math.max(0, Math.min(1, -player.y / -SPACE_TOP_Y)) : (currentLocation === "core" || currentLocation === "abyss") ? Math.max(0, Math.min(1, player.y / CORE_BOTTOM_Y)) : progress;
 const barX = canvas.width - 24, barTop = 76, barH = canvas.height - 130;
 ctx.fillStyle = "rgba(20, 24, 31, 0.6)"; ctx.beginPath(); ctx.roundRect(barX, barTop, 8, barH, 4); ctx.fill();
-ctx.fillStyle = currentLocation === "space" ? "#a5b4fc" : currentLocation === "core" ? "#fb923c" : "#cbd5e1";
+ctx.fillStyle = currentLocation === "space" ? "#a5b4fc" : currentLocation === "core" ? "#fb923c" : currentLocation === "abyss" ? "#38bdf8" : "#cbd5e1";
 ctx.beginPath(); ctx.roundRect(barX, barTop + barH - barH * curProg, 8, barH * curProg, 4); ctx.fill();
 if (prof.mapRevealed && currentLocation === "mountain") {
 ctx.fillStyle = "#38bdf8";
@@ -2018,308 +2832,6 @@ ctx.fillRect(barX - 4, barTop + barH - barH * pRatio, 16, 3);
 }
 function loop() { update(); draw(); requestAnimationFrame(loop); }
 refreshMenuUI(); loop();
-    </script>
-    <script>
-    (function() {
-      ctx.imageSmoothingEnabled = false;
-      const PAL = {
-        K: "#0f172a", W: "#f8fafc", G: "#94a3b8", D: "#475569",
-        P: "#fbcfe8", H: "#fde047", O: "#f97316", R: "#ef4444",
-        B: "#38bdf8", C: "#0284c7", L: "#4ade80", M: "#16a34a",
-        Y: "#facc15", T: "#92400e", U: "#78350f", V: "#a855f7", E: "#10b981"
-      };
-
-      const SPRITES = {
-        "🐮": [
-          "....KK....KK....",
-          "...KHHK..KHHK...",
-          "...KWWKKKKWWK...",
-          "..KWWWWWWWWWWK..",
-          "..KWKKWWWWKKWK..",
-          "..KWKKWWWWKKWK..",
-          "..KWWWWWWWWWWK..",
-          "..KPPPPPPPPPPK..",
-          "..KPPKKPPKKPPK..",
-          "...KKKKKKKKKK...",
-          "...KWWKKKKWWK...",
-          "..KWWWWKKWWWWK..",
-          "..KWWWWWWWWWWK..",
-          "...KWWWWWWWWK...",
-          "....KK....KK....",
-          "................"
-        ],
-        "🍀": [
-          "................",
-          "....LLL..LLL....",
-          "...LLLLLLLLLL...",
-          "...LLMMLLMMLL...",
-          "....LLLLLLLL....",
-          "..LLLL.KK.LLLL..",
-          ".LLLLLKKKKLLLLL.",
-          ".LLMMLLKKLLMMLL.",
-          "..LLLL.KK.LLLL..",
-          "....LLLLLLLL....",
-          "...LLMMLLMMLL...",
-          "...LLLLLLLLLL...",
-          "....LLL..LLL....",
-          ".......KK.......",
-          "......KK........",
-          "................"
-        ],
-        "🧰": [
-          "................",
-          "..KKKKKKKKKKKK..",
-          ".KTTTTTTTTTTTTK.",
-          ".KTUUUUUUUUUUTK.",
-          ".KTTTTTTTTTTTTK.",
-          ".KKKKKKYYKKKKKK.",
-          ".KUUUUUYYUUUUUK.",
-          ".KUUUUUYYUUUUUK.",
-          ".KUUUUUUUUUUUUK.",
-          ".KUUUUUUUUUUUUK.",
-          ".KUUUUUUUUUUUUK.",
-          ".KKKKKKKKKKKKKK.",
-          "................",
-          "................",
-          "................",
-          "................"
-        ],
-        "📭": [
-          "................",
-          "..KKKKKKKKKKKK..",
-          ".KTTTTTTTTTTTTK.",
-          ".KKKKKKKKKKKKKK.",
-          "................",
-          ".KKKKKKKKKKKKKK.",
-          ".KUUUUUUUUUUUUK.",
-          ".KUUUUUUUUUUUUK.",
-          ".KUUUUUUUUUUUUK.",
-          ".KUUUUUUUUUUUUK.",
-          ".KKKKKKKKKKKKKK.",
-          "................",
-          "................",
-          "................",
-          "................",
-          "................"
-        ],
-        "🐂": [
-          ".KK..........KK.",
-          "KHHK........KHHK",
-          ".KHHKKKKKKKKHHK.",
-          "..KTTTTTTTTTTK..",
-          "..KTTRRTTTTRRK..",
-          "..KTTRRTTTTRRK..",
-          "..KTTTTTTTTTTK..",
-          "..KYYYYYYYYYYK..",
-          "..KYYKKYYKKYYK..",
-          "..KTTTTTTTTTTK..",
-          ".KTTTTTTTTTTTTK.",
-          ".KTTTTTTTTTTTTK.",
-          "..KTTTTTTTTTTK..",
-          "...KKK....KKK...",
-          "................",
-          "................"
-        ],
-        "⛄": [
-          ".....KKKKKK.....",
-          "....KWWWWWWK....",
-          "....KWKWWKWK....",
-          "....KWWOOOWK....",
-          "....KWWWWWWK....",
-          "...KBBBBBBBBK...",
-          "..KWWWWWWWWWWK..",
-          ".KKWWWWKKWWWWKK.",
-          "..KWWWWWWWWWWK..",
-          "..KWWWWKKWWWWK..",
-          ".KWWWWWWWWWWWWK.",
-          ".KWWWWWWWWWWWWK.",
-          "..KWWWWWWWWWWK..",
-          "...KKKKKKKKKK...",
-          "................",
-          "................"
-        ],
-        "🐉": [
-          "..KK........KK..",
-          ".KRRK..KK..KRRK.",
-          "..KRRRRRRRRRRK..",
-          "..KRRYYRRYYRRK..",
-          "..KRRRRRRRRRRK..",
-          ".KROORRRRRROORK.",
-          ".KROOOOOOOOOORK.",
-          "..KRRRRRRRRRRK..",
-          ".KRRRRRRRRRRRRK.",
-          "KRRRRROOOORRRRRK",
-          "KRRRRROOOORRRRRK",
-          ".KRRRRRRRRRRRRK.",
-          "..KRRRRRRRRRRK..",
-          "...KKK....KKK...",
-          "................",
-          "................"
-        ],
-        "👾": [
-          "....KK....KK....",
-          ".....KK..KK.....",
-          "....KKKKKKKK....",
-          "...KKVVVVVVKK...",
-          "..KKVVYYYYVVKK..",
-          ".KKVVVVVVVVVVKK.",
-          ".KVVKKKKKKKKVVK.",
-          ".KVVK.KVVKK.VVK.",
-          "..KKKKKKKKKKKK..",
-          "....KK.KK.KK....",
-          "...KK..KK..KK...",
-          "..KK........KK..",
-          "................",
-          "................",
-          "................",
-          "................"
-        ],
-        "🐐": [
-          "....KK....KK....",
-          "...KGGK..KGGK...",
-          "...KWWWWWWWWK...",
-          "..KWWKKWWKKWWK..",
-          "..KWWWWWWWWWWK..",
-          "...KWWWWWWWWK...",
-          "....KGGGGGGK....",
-          ".....KGGGGK.....",
-          "...KWWWWWWWWK...",
-          "..KWWWWWWWWWWK..",
-          "..KWWWWWWWWWWK..",
-          "...KWWWWWWWWK...",
-          "....KK....KK....",
-          "................",
-          "................",
-          "................"
-        ],
-        "🦅": [
-          "......KKKK......",
-          ".....KWWWWK.....",
-          "....KWKWWKWK....",
-          "....KWYYYYWK....",
-          "KKKKKTTTTTTKKKKK",
-          "KTTTTTTTTTTTTTTK",
-          ".KTTTTTTTTTTTTK.",
-          "..KTTTTTTTTTTK..",
-          "...KTTTTTTTTK...",
-          "....KTTTTTTK....",
-          ".....KYYYYK.....",
-          "......KKKK......",
-          "................",
-          "................",
-          "................",
-          "................"
-        ],
-        "🔥": [
-          ".......KK.......",
-          "......KRRK......",
-          ".....KROORK.....",
-          "....KROOOORK....",
-          "...KROOYYOORK...",
-          "..KROOYYYYOORK..",
-          "..KROYYYYYYORK..",
-          "..KROYYYYYYORK..",
-          "...KROOYYOORK...",
-          "....KROOOORK....",
-          ".....KKKKKK.....",
-          "................",
-          "................",
-          "................",
-          "................",
-          "................"
-        ]
-      };
-
-      const spriteCache = {};
-      function getSpriteCanvas(key) {
-        if (spriteCache[key]) return spriteCache[key];
-        const rows = SPRITES[key];
-        if (!rows) return null;
-        const c = document.createElement("canvas");
-        c.width = 16; c.height = 16;
-        const g = c.getContext("2d");
-        for (let y = 0; y < 16; y++) {
-          const row = rows.at(y) || "";
-          for (let x = 0; x < 16; x++) {
-            const ch = row.charAt(x);
-            if (PAL[ch]) { g.fillStyle = PAL[ch]; g.fillRect(x, y, 1, 1); }
-          }
-        }
-        spriteCache[key] = c;
-        return c;
-      }
-
-      const origFillText = ctx.fillText.bind(ctx);
-      ctx.fillText = function(text, x, y, maxWidth) {
-        const str = String(text);
-        const sp = getSpriteCanvas(str);
-        if (sp) {
-          const m = ctx.font.match(/(\d+)px/);
-          const px = m ? parseInt(m.at(1), 10) : 32;
-          const size = Math.round(px * 1.15);
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(sp, Math.round(x - size / 2), Math.round(y - size * 0.82), size, size);
-          return;
-        }
-        origFillText(text, x, y, maxWidth);
-      };
-
-      const dmgPopups = new Array();
-      function addDmgPopup(x, y, amount, color) {
-        dmgPopups.push({ x, y, text: "-" + amount, color: color || "#fde047", life: 36 });
-      }
-
-      const origDmgEnemy = damageEnemy;
-      damageEnemy = function(en, dmg, knockVx) {
-        addDmgPopup(en.x + 15, en.y - 6, dmg, "#f87171");
-        origDmgEnemy(en, dmg, knockVx);
-      };
-      const origDmgMini = damageMiniBoss;
-      damageMiniBoss = function(mb, dmg) {
-        if (mb.hitFlash <= 0) addDmgPopup(mb.x + 28, mb.y - 10, dmg, "#fb923c");
-        origDmgMini(mb, dmg);
-      };
-      const origDmgBoss = damageBoss;
-      damageBoss = function(dmg, fromNet) {
-        if (boss && boss.hitFlash <= 0) addDmgPopup(boss.x + 32, boss.y - 10, dmg, "#facc15");
-        origDmgBoss(dmg, fromNet);
-      };
-      const origDmgSpace = damageSpaceBoss;
-      damageSpaceBoss = function(dmg, fromNet) {
-        if (spaceBoss && spaceBoss.hitFlash <= 0) addDmgPopup(spaceBoss.x + 36, spaceBoss.y - 10, dmg, "#38bdf8");
-        origDmgSpace(dmg, fromNet);
-      };
-      const origDmgCore = damageCoreBoss;
-      damageCoreBoss = function(dmg, fromNet) {
-        if (coreBoss && coreBoss.hitFlash <= 0) addDmgPopup(coreBoss.x + 36, coreBoss.y - 10, dmg, "#fb923c");
-        origDmgCore(dmg, fromNet);
-      };
-
-      const origDraw = draw;
-      draw = function() {
-        ctx.imageSmoothingEnabled = false;
-        origDraw();
-        if (screenState === "playing" && dmgPopups.length > 0) {
-          const floorScreenY = canvas.height - 90;
-          ctx.save();
-          ctx.translate(-cameraX, floorScreenY - cameraY);
-          ctx.font = "900 15px monospace";
-          ctx.textAlign = "center";
-          for (let i = dmgPopups.length - 1; i >= 0; i--) {
-            const dp = dmgPopups.at(i);
-            dp.y -= 0.75;
-            dp.life--;
-            ctx.globalAlpha = Math.max(0, dp.life / 36);
-            ctx.fillStyle = "#0f172a";
-            origFillText(dp.text, dp.x + 1, dp.y + 1);
-            ctx.fillStyle = dp.color;
-            origFillText(dp.text, dp.x, dp.y);
-            if (dp.life <= 0) dmgPopups.splice(i, 1);
-          }
-          ctx.restore();
-        }
-      };
-    })();
-  </script>
+</script>
 </body>
 </html>

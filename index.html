@@ -1,3 +1,4 @@
+<!-- DISCLAIMER: All code was by Gemini, none was added by me. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -24,11 +25,11 @@
     .panel h2 { color: #f1f5f9; font-size: 1.4rem; margin-bottom: 12px; }
     .inv-layout { display: grid; grid-template-columns: 185px 1fr; gap: 14px; margin-bottom: 12px; text-align: left; }
     .equip-col { background: #14181f; border: 1px solid #334155; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
-    .equip-slot { background: #1e242e; border: 1px dashed #475569; border-radius: 8px; padding: 7px; display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 42px; transition: border-color 0.12s, background 0.12s; }
+    .equip-slot { background: #1e242e; border: 1px dashed #475569; border-radius: 8px; padding: 7px; display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 42px; }
     .equip-slot.filled { border-style: solid; border-color: #94a3b8; }
     .equip-slot.drag-over { border-color: #38bdf8; background: #1e293b; }
     .inv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; background: #14181f; border: 1px solid #334155; border-radius: 12px; padding: 10px; align-content: start; }
-    .inv-cell { aspect-ratio: 1; background: #1e242e; border: 1px solid #334155; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: grab; position: relative; font-size: 1.35rem; transition: border-color 0.12s, background 0.12s; }
+    .inv-cell { aspect-ratio: 1; background: #1e242e; border: 1px solid #334155; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: grab; position: relative; font-size: 1.35rem; }
     .inv-cell:hover { border-color: #94a3b8; background: #293241; }
     .inv-cell.drag-over { border-color: #38bdf8; background: #1e293b; transform: scale(1.05); }
     .inv-qty { position: absolute; bottom: 2px; right: 5px; font-size: 0.7rem; font-weight: 800; color: #cbd5e1; pointer-events: none; }
@@ -38,7 +39,7 @@
     .recipe-card:hover { border-color: #94a3b8; background: #242c38; }
     .recipe-card.disabled { opacity: 0.45; cursor: not-allowed; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-    .card { background: #14181f; border: 1px solid #334155; border-radius: 12px; padding: 12px 8px; cursor: pointer; transition: border-color 0.15s; }
+    .card { background: #14181f; border: 1px solid #334155; border-radius: 12px; padding: 12px 8px; cursor: pointer; }
     .card:hover { border-color: #94a3b8; }
     .card.active { border-color: #e2e8f0; background: #262e3b; }
     .setting-row { display: flex; justify-content: space-between; align-items: center; background: #14181f; padding: 12px 16px; border-radius: 10px; margin-bottom: 10px; font-weight: 700; }
@@ -54,7 +55,7 @@
     .top-right-btns { position: fixed; top: 14px; right: 44px; z-index: 15; display: flex; gap: 6px; }
     .hud-btn { background: rgba(20, 24, 31, 0.68); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; padding: 6px 11px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
     #hotbarDock { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(20, 24, 31, 0.85); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.18); padding: 6px; border-radius: 12px; z-index: 30; }
-    .hb-slot { width: 48px; height: 48px; background: rgba(30, 36, 46, 0.9); border: 2px solid #334155; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; position: relative; cursor: pointer; transition: border-color 0.12s, transform 0.12s; }
+    .hb-slot { width: 48px; height: 48px; background: rgba(30, 36, 46, 0.9); border: 2px solid #334155; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; position: relative; cursor: pointer; }
     .hb-slot.selected { border-color: #f8fafc; background: #293241; transform: translateY(-2px); }
     .hb-slot.drag-over { border-color: #38bdf8; background: #1e293b; transform: scale(1.08); }
     .hb-num { position: absolute; top: 2px; left: 5px; font-size: 0.65rem; color: #94a3b8; font-weight: 800; pointer-events: none; }
@@ -87,22 +88,15 @@
   <div id="hotbarDock" class="hidden"></div>
   <div id="dialogueBox" class="hidden">
     <div class="dlg-icon" id="dlgIcon">🧗</div>
-    <div class="dlg-content">
-      <div class="dlg-name" id="dlgName">Mountaineer</div>
-      <div class="dlg-text" id="dlgText">Watch your step!</div>
-    </div>
+    <div class="dlg-content"><div class="dlg-name" id="dlgName">Mountaineer</div><div class="dlg-text" id="dlgText">Watch your step!</div></div>
     <button class="dlg-close" onclick="closeDialogue()">[F / Esc]</button>
   </div>
   <div id="titleScreen" class="screen-overlay">
     <div class="game-logo">COWCRAFT</div>
     <div class="game-sub" id="titleWorldLabel">Mount Moo</div>
-    <div class="profile-pill">
-      <span>👤 <span id="activeProfileName">Dr. Cowwy</span></span>
-      <span>🍀 <span id="titleClovers">0</span></span>
-      <button onclick="openModal('profileModal')">Profile</button>
-    </div>
+    <div class="profile-pill"><span>👤 <span id="activeProfileName">Dr. Cowwy</span></span><span>🍀 <span id="titleClovers">0</span></span><button onclick="openModal('profileModal')">Profile</button></div>
     <div class="menu-stack">
-      <button class="menu-btn primary" onclick="startExpedition()">CLIMB SOLO</button>
+      <button class="menu-btn primary" onclick="startExpedition(false)">CLIMB SOLO</button>
       <button class="menu-btn mp" onclick="openModal('multiplayerModal')">🌐 MULTIPLAYER</button>
       <button class="menu-btn" onclick="openModal('worldModal')">Mountains</button>
       <button class="menu-btn" onclick="openModal('settingsModal')">Settings</button>
@@ -114,17 +108,11 @@
       <p style="color:#94a3b8; font-size:0.84rem; margin-bottom:14px;">Host a room and share your 4-letter code with a friend, or enter their code to join.</p>
       <div class="stat-box" style="flex-direction:column; gap:8px;">
         <span style="font-size:0.78rem; color:#94a3b8;">YOUR ROOM CODE</span>
-        <div style="display:flex; justify-content:center; align-items:center; gap:10px;">
-          <strong id="mpRoomCodeDisplay" style="font-size:1.5rem; letter-spacing:3px; color:#38bdf8;">----</strong>
-          <button class="toggle-btn" onclick="copyRoomCode()">Copy</button>
-        </div>
+        <div style="display:flex; justify-content:center; align-items:center; gap:10px;"><strong id="mpRoomCodeDisplay" style="font-size:1.5rem; letter-spacing:3px; color:#38bdf8;">----</strong><button class="toggle-btn" onclick="copyRoomCode()">Copy</button></div>
         <span id="mpStatusLabel" style="font-size:0.8rem; color:#cbd5e1;">Click Host World to generate a code</span>
       </div>
       <button class="menu-btn primary" style="width:100%; margin-bottom:12px;" onclick="hostMultiplayerRoom()">Host World</button>
-      <div class="input-row">
-        <input type="text" id="joinCodeInput" maxlength="8" placeholder="Enter friend code..." />
-        <button class="toggle-btn" style="background:#0284c7;" onclick="joinMultiplayerRoom()">Join</button>
-      </div>
+      <div class="input-row"><input type="text" id="joinCodeInput" maxlength="8" placeholder="Enter friend code..." /><button class="toggle-btn" style="background:#0284c7;" onclick="joinMultiplayerRoom()">Join</button></div>
       <button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Back</button>
     </div>
   </div>
@@ -151,84 +139,33 @@
       <h2>🧰 Chest</h2>
       <p style="color:#94a3b8; font-size:0.84rem; margin-bottom:12px;">Click items to move into your Backpack</p>
       <div class="inv-grid" id="chestLootGrid" style="grid-template-columns: repeat(4, 1fr); margin-bottom:14px;"></div>
-      <div style="display:flex; gap:8px;">
-        <button class="menu-btn primary" style="flex:1; padding:10px;" onclick="takeAllChest()">Take All</button>
-        <button class="menu-btn" style="flex:1; padding:10px;" onclick="closeModals()">Close</button>
-      </div>
+      <div style="display:flex; gap:8px;"><button class="menu-btn primary" style="flex:1; padding:10px;" onclick="takeAllChest()">Take All</button><button class="menu-btn" style="flex:1; padding:10px;" onclick="closeModals()">Close</button></div>
     </div>
   </div>
   <div id="craftingModal" class="screen-overlay hidden">
-    <div class="panel">
-      <h2>🪜 Crafting Table</h2>
-      <p style="color:#94a3b8; font-size:0.84rem; margin-bottom:12px;">Craft Tools, Weapons & Cabin Kits</p>
-      <div class="recipe-grid" id="craftingRecipeGrid"></div>
-      <button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Close Table</button>
-    </div>
+    <div class="panel"><h2>🪜 Crafting Table</h2><p style="color:#94a3b8; font-size:0.84rem; margin-bottom:12px;">Craft Tools, Weapons & Cabin Kits</p><div class="recipe-grid" id="craftingRecipeGrid"></div><button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Close Table</button></div>
   </div>
   <div id="shopModal" class="screen-overlay hidden">
-    <div class="panel">
-      <h2 id="shopTitle">Basecamp Outfitter</h2>
-      <p style="color:#94a3b8; margin-bottom:14px;">Clovers: <strong id="shopClovers" style="color:#e2e8f0;">0</strong></p>
-      <div class="grid-3" id="shopGrid"></div>
-      <button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Leave</button>
-    </div>
+    <div class="panel"><h2 id="shopTitle">Basecamp Outfitter</h2><p style="color:#94a3b8; margin-bottom:14px;">Clovers: <strong id="shopClovers" style="color:#e2e8f0;">0</strong></p><div class="grid-3" id="shopGrid"></div><button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Leave</button></div>
   </div>
   <div id="pauseScreen" class="screen-overlay hidden">
-    <div class="panel" style="max-width:340px;">
-      <h2>Paused</h2>
-      <div class="menu-stack" style="width:100%;">
-        <button class="menu-btn primary" onclick="togglePause()">Resume</button>
-        <button class="menu-btn" onclick="respawnBasecamp(); togglePause();">Return to Shelter</button>
-        <button class="menu-btn" onclick="openModal('settingsModal')">Settings</button>
-        <button class="menu-btn" onclick="exitToTitle()">Title Screen</button>
-      </div>
-    </div>
+    <div class="panel" style="max-width:340px;"><h2>Paused</h2><div class="menu-stack" style="width:100%;"><button class="menu-btn primary" onclick="togglePause()">Resume</button><button class="menu-btn" onclick="respawnBasecamp(); togglePause();">Return to Shelter</button><button class="menu-btn" onclick="openModal('settingsModal')">Settings</button><button class="menu-btn" onclick="exitToTitle()">Title Screen</button></div></div>
   </div>
   <div id="victoryScreen" class="screen-overlay hidden">
     <div class="panel" style="max-width:420px;">
-      <div style="font-size:2.8rem; margin-bottom:6px;">🪐👑🐮</div>
-      <h2 id="victoryTitle">Cosmos Conquered</h2>
-      <p id="victorySub" style="color:#94a3b8; margin-bottom:16px;">Cosmic Bull Emperor defeated.</p>
-      <div class="stat-box">
-        <div class="stat-item"><span>TIME</span><strong id="vicTime">0.0s</strong></div>
-        <div class="stat-item"><span>BEST</span><strong id="vicBest">0.0s</strong></div>
-        <div class="stat-item"><span>REWARD</span><strong id="vicReward">+40 🍀</strong></div>
-      </div>
-      <div class="menu-stack" style="width:100%;">
-        <button class="menu-btn primary" onclick="startExpedition()">New Expedition</button>
-        <button class="menu-btn" onclick="exitToTitle()">Title Screen</button>
-      </div>
+      <div style="font-size:2.8rem; margin-bottom:6px;">🪐👑🐮</div><h2 id="victoryTitle">Cosmos Conquered</h2><p id="victorySub" style="color:#94a3b8; margin-bottom:16px;">Cosmic Bull Emperor defeated.</p>
+      <div class="stat-box"><div class="stat-item"><span>TIME</span><strong id="vicTime">0.0s</strong></div><div class="stat-item"><span>BEST</span><strong id="vicBest">0.0s</strong></div><div class="stat-item"><span>REWARD</span><strong id="vicReward">+40 🍀</strong></div></div>
+      <div class="menu-stack" style="width:100%;"><button class="menu-btn primary" onclick="startExpedition(false)">New Expedition</button><button class="menu-btn" onclick="exitToTitle()">Title Screen</button></div>
     </div>
   </div>
   <div id="profileModal" class="screen-overlay hidden">
-    <div class="panel">
-      <h2>Profiles</h2>
-      <div class="grid-3" id="profileGrid"></div>
-      <div class="input-row">
-        <input type="text" id="newProfileInput" maxlength="14" placeholder="Profile name..." style="text-transform:none;" />
-        <button class="toggle-btn" onclick="createProfile()">Create</button>
-      </div>
-      <button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Done</button>
-    </div>
+    <div class="panel"><h2>Profiles</h2><div class="grid-3" id="profileGrid"></div><div class="input-row"><input type="text" id="newProfileInput" maxlength="14" placeholder="Profile name..." style="text-transform:none;" /><button class="toggle-btn" onclick="createProfile()">Create</button></div><button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Done</button></div>
   </div>
   <div id="worldModal" class="screen-overlay hidden">
-    <div class="panel">
-      <h2>Select Mountain</h2>
-      <p style="color:#94a3b8; margin-bottom:14px;">Clovers: <strong id="worldModalClovers" style="color:#e2e8f0;">0</strong></p>
-      <div class="grid-3" id="worldGrid"></div>
-      <button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Done</button>
-    </div>
+    <div class="panel"><h2>Select Mountain</h2><p style="color:#94a3b8; margin-bottom:14px;">Clovers: <strong id="worldModalClovers" style="color:#e2e8f0;">0</strong></p><div class="grid-3" id="worldGrid"></div><button class="menu-btn" style="width:100%; padding:10px;" onclick="closeModals()">Done</button></div>
   </div>
   <div id="settingsModal" class="screen-overlay hidden">
-    <div class="panel" style="max-width:420px;">
-      <h2>Settings</h2>
-      <div class="setting-row"><span>Dynamic Music</span><button class="toggle-btn" id="setMusicBtn" onclick="toggleSetting('music')">ON</button></div>
-      <div class="setting-row"><span>Sound Effects</span><button class="toggle-btn" id="setSoundBtn" onclick="toggleSetting('sound')">ON</button></div>
-      <div class="setting-row"><span>Screen Shake</span><button class="toggle-btn" id="setShakeBtn" onclick="toggleSetting('shake')">ON</button></div>
-      <div class="setting-row"><span>Ghost Shadow</span><button class="toggle-btn" id="setGhostBtn" onclick="toggleSetting('ghost')">ON</button></div>
-      <div class="setting-row"><span>Timer</span><button class="toggle-btn" id="setTimerBtn" onclick="toggleSetting('timer')">ON</button></div>
-      <button class="menu-btn" style="width:100%; padding:10px; margin-top:8px;" onclick="closeModals()">Close</button>
-    </div>
+    <div class="panel" style="max-width:420px;"><h2>Settings</h2><div class="setting-row"><span>Dynamic Music</span><button class="toggle-btn" id="setMusicBtn" onclick="toggleSetting('music')">ON</button></div><div class="setting-row"><span>Sound Effects</span><button class="toggle-btn" id="setSoundBtn" onclick="toggleSetting('sound')">ON</button></div><div class="setting-row"><span>Screen Shake</span><button class="toggle-btn" id="setShakeBtn" onclick="toggleSetting('shake')">ON</button></div><div class="setting-row"><span>Ghost Shadow</span><button class="toggle-btn" id="setGhostBtn" onclick="toggleSetting('ghost')">ON</button></div><div class="setting-row"><span>Timer</span><button class="toggle-btn" id="setTimerBtn" onclick="toggleSetting('timer')">ON</button></div><button class="menu-btn" style="width:100%; padding:10px; margin-top:8px;" onclick="closeModals()">Close</button></div>
   </div>
   <script>
     const canvas = document.getElementById("gameCanvas");
@@ -300,19 +237,16 @@
       { itemId: "glacier_plate", cost: 20 }, { itemId: "heart_crystal", cost: 20 }, { itemId: "healing_milk", cost: 3 }
     ];
 
-    const STORAGE_KEY = "cowcraft_save_v16";
+    const STORAGE_KEY = "cowcraft_save_v18";
     let saveData = {
       activeId: "p1",
       settings: { music: true, sound: true, shake: true, timer: true, ghost: true },
       profiles: {
         p1: {
-          name: "Dr. Cowwy", clovers: 6, worlds: ["moo"], selectedWorld: "moo", bestTime: null, bestGhost: [], maxHearts: 3,
-          trophies: [], savedPets: [], savedCabins: [], mapRevealed: false,
+          name: "Dr. Cowwy", clovers: 6, worlds: ["moo"], selectedWorld: "moo", bestTime: null, bestGhost: new Array(), maxHearts: 3,
+          trophies: new Array(), savedPets: new Array(), savedCabins: new Array(), mapRevealed: false,
           equipped: { armor: null, boots: null }, hotbar: ["wood_sword", "wood_pick", "glow_berries", "cabin_kit", null], selectedHotbar: 0,
-          backpack: [
-            { id: "wood", qty: 6 }, { id: "stick", qty: 2 }, { id: "glow_berries", qty: 3 }, { id: "cabin_kit", qty: 1 },
-            null, null, null, null, null, null, null, null, null, null, null
-          ]
+          backpack: [{ id: "wood", qty: 6 }, { id: "stick", qty: 2 }, { id: "glow_berries", qty: 3 }, { id: "cabin_kit", qty: 1 }, null, null, null, null, null, null, null, null, null, null, null]
         }
       }
     };
@@ -326,10 +260,10 @@
       if (!p.backpack) p.backpack = new Array(15).fill(null);
       while (p.backpack.length < 15) p.backpack.push(null);
       if (!p.maxHearts) p.maxHearts = 3;
-      if (!p.bestGhost) p.bestGhost = [];
-      if (!p.trophies) p.trophies = [];
-      if (!p.savedPets) p.savedPets = [];
-      if (!p.savedCabins) p.savedCabins = [];
+      if (!p.bestGhost) p.bestGhost = new Array();
+      if (!p.trophies) p.trophies = new Array();
+      if (!p.savedPets) p.savedPets = new Array();
+      if (!p.savedCabins) p.savedCabins = new Array();
       return p;
     }
     function awardTrophy(id, icon, name) {
@@ -351,17 +285,12 @@
       const p = getProfile(); let rem = qty;
       for (let i = p.backpack.length - 1; i >= 0 && rem > 0; i--) {
         const slot = p.backpack[i];
-        if (slot && slot.id === id) {
-          const take = Math.min(slot.qty, rem);
-          slot.qty -= take; rem -= take;
-          if (slot.qty <= 0) p.backpack[i] = null;
-        }
+        if (slot && slot.id === id) { const take = Math.min(slot.qty, rem); slot.qty -= take; rem -= take; if (slot.qty <= 0) p.backpack[i] = null; }
       }
       persistSave();
     }
     function addItemToBackpack(id, qty) {
-      const p = getProfile();
-      const ex = p.backpack.find((x) => x && x.id === id);
+      const p = getProfile(), ex = p.backpack.find((x) => x && x.id === id);
       if (ex) { ex.qty += qty; persistSave(); return; }
       const emptyIdx = p.backpack.findIndex((x) => x === null);
       if (emptyIdx !== -1) p.backpack[emptyIdx] = { id, qty };
@@ -371,81 +300,54 @@
     let peer = null, mpConn = null, mpRole = "solo", mpRoomCode = "", remotePlayer = null, localEmote = null, mpSyncTick = 0;
     const QUICK_EMOTES = ["Follow me! 🐮", "Boss time! ⚔️", "Need healing! ❤️", "GG! 🍀"];
     let emoteIdx = 0;
-
     function triggerQuickEmote() {
-      const txt = QUICK_EMOTES[emoteIdx % QUICK_EMOTES.length];
-      emoteIdx++;
+      const txt = QUICK_EMOTES[emoteIdx % QUICK_EMOTES.length]; emoteIdx++;
       localEmote = { text: txt, timer: 150 };
       if (mpConn && mpConn.open) mpConn.send({ type: "emote", text: txt });
     }
-
     function copyRoomCode() {
       if (!mpRoomCode) return;
       try { navigator.clipboard.writeText(mpRoomCode); } catch (e) {}
       document.getElementById("mpStatusLabel").textContent = "Copied " + mpRoomCode + " to clipboard!";
     }
-
     function setupMpConnection(conn) {
       mpConn = conn;
-      conn.on("open", () => {
-        document.getElementById("mpStatusLabel").textContent = "Connected! Launching world...";
-        setTimeout(() => { startExpedition(true); }, 400);
-      });
+      conn.on("open", () => { document.getElementById("mpStatusLabel").textContent = "Connected! Launching world..."; setTimeout(() => { startExpedition(true); }, 400); });
       conn.on("data", (data) => {
         if (!data || typeof data !== "object") return;
-        if (data.type === "state") {
-          remotePlayer = {
-            name: data.name || "Friend",
-            x: data.x, y: data.y, facing: data.facing,
-            loc: data.loc, meleeTimer: data.meleeTimer || 0,
-            emote: data.emote || null
-          };
-        } else if (data.type === "emote") {
-          if (remotePlayer) remotePlayer.emote = { text: data.text, timer: 150 };
-        } else if (data.type === "boss_dmg") {
+        if (data.type === "state") { remotePlayer = { name: data.name || "Friend", x: data.x, y: data.y, facing: data.facing, loc: data.loc, meleeTimer: data.meleeTimer || 0, emote: data.emote || null }; }
+        else if (data.type === "emote") { if (remotePlayer) remotePlayer.emote = { text: data.text, timer: 150 }; }
+        else if (data.type === "boss_dmg") {
           if (data.target === "mountain" && boss && !boss.defeated) damageBoss(data.dmg, true);
           if (data.target === "space" && spaceBoss && !spaceBoss.defeated) damageSpaceBoss(data.dmg, true);
           if (data.target === "core" && coreBoss && !coreBoss.defeated) damageCoreBoss(data.dmg, true);
         }
       });
-      conn.on("close", () => {
-        remotePlayer = null;
-        document.getElementById("hudMpBadge").classList.add("hidden");
-        openDialogue("🌐", "Co-op Disconnected", "Your friend left the session.", 0);
-      });
+      conn.on("close", () => { remotePlayer = null; document.getElementById("hudMpBadge").classList.add("hidden"); openDialogue("🌐", "Co-op Disconnected", "Your friend left the session.", 0); });
     }
-
     function hostMultiplayerRoom() {
       if (typeof Peer === "undefined") { document.getElementById("mpStatusLabel").textContent = "Offline — internet required for online co-op."; return; }
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "MOO-";
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let code = "MOO-";
       for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
       mpRoomCode = code; mpRole = "host";
       document.getElementById("mpRoomCodeDisplay").textContent = code;
       document.getElementById("mpStatusLabel").textContent = "Creating room...";
       if (peer) try { peer.destroy(); } catch (e) {}
       peer = new Peer("cowcraft-" + code);
-      peer.on("open", () => {
-        document.getElementById("mpStatusLabel").textContent = "Waiting for friend to join " + code + "...";
-      });
+      peer.on("open", () => { document.getElementById("mpStatusLabel").textContent = "Waiting for friend to join " + code + "..."; });
       peer.on("connection", (conn) => setupMpConnection(conn));
       peer.on("error", (err) => { document.getElementById("mpStatusLabel").textContent = "Connection error: " + err.type; });
     }
-
     function joinMultiplayerRoom() {
       if (typeof Peer === "undefined") { document.getElementById("mpStatusLabel").textContent = "Offline — internet required for online co-op."; return; }
-      const raw = document.getElementById("joinCodeInput").value.trim().toUpperCase();
-      if (!raw) return;
+      const raw = document.getElementById("joinCodeInput").value.trim().toUpperCase(); if (!raw) return;
       const code = raw.startsWith("MOO-") ? raw : "MOO-" + raw;
       mpRoomCode = code; mpRole = "client";
       document.getElementById("mpStatusLabel").textContent = "Connecting to " + code + "...";
       if (peer) try { peer.destroy(); } catch (e) {}
       peer = new Peer();
-      peer.on("open", () => {
-        const conn = peer.connect("cowcraft-" + code);
-        setupMpConnection(conn);
-      });
-      peer.on("error", (err) => { document.getElementById("mpStatusLabel").textContent = "Could not find room " + code; });
+      peer.on("open", () => { const conn = peer.connect("cowcraft-" + code); setupMpConnection(conn); });
+      peer.on("error", () => { document.getElementById("mpStatusLabel").textContent = "Could not find room " + code; });
     }
 
     let audioCtx = null, windGain = null, noiseBufferGlobal = null, musicStep = 0, musicBeatTimer = null;
@@ -624,12 +526,7 @@
           e.preventDefault(); slotDiv.classList.remove("drag-over");
           if (draggedSlotIdx === null) return;
           const entry = p.backpack[draggedSlotIdx];
-          if (entry && ITEMS[entry.id] && ITEMS[entry.id].hotbar) {
-            p.hotbar[i] = entry.id;
-            playSound("clover");
-            document.getElementById("itemDescBar").textContent = "Assigned " + ITEMS[entry.id].name + " to Hotbar Slot " + (i + 1) + "!";
-            persistSave();
-          }
+          if (entry && ITEMS[entry.id] && ITEMS[entry.id].hotbar) { p.hotbar[i] = entry.id; playSound("clover"); document.getElementById("itemDescBar").textContent = "Assigned " + ITEMS[entry.id].name + " to Hotbar Slot " + (i + 1) + "!"; persistSave(); }
           draggedSlotIdx = null;
         };
         dock.appendChild(slotDiv);
@@ -645,7 +542,7 @@
       playSound("clover"); persistSave(); renderBackpack();
     }
 
-        function renderBackpack() {
+    function renderBackpack() {
       const p = getProfile();
       ["armor", "boots"].forEach((key) => {
         const el = document.getElementById("slot" + key.charAt(0).toUpperCase() + key.slice(1)), it = p.equipped[key] ? ITEMS[p.equipped[key]] : null;
@@ -665,7 +562,7 @@
       for (let i = 0; i < 15; i++) {
         const cell = document.createElement("div"); cell.className = "inv-cell";
         const entry = p.backpack[i];
-        if (entry && ITEMS[entry.id]) {
+                if (entry && ITEMS[entry.id]) {
           const it = ITEMS[entry.id];
           cell.draggable = true;
           cell.innerHTML = it.icon + (entry.qty > 1 ? '<span class="inv-qty">' + entry.qty + '</span>' : '');
@@ -722,7 +619,7 @@
     function renderCraftingTable() {
       const grid = document.getElementById("craftingRecipeGrid"); grid.innerHTML = "";
       RECIPES.forEach((rec) => {
-        const outItem = ITEMS[rec.out]; let canCraft = true; const costParts = [];
+        const outItem = ITEMS[rec.out]; let canCraft = true; const costParts = new Array();
         for (const [mat, req] of Object.entries(rec.cost)) { if (countItem(mat) < req) canCraft = false; costParts.push(req + ITEMS[mat].icon); }
         const card = document.createElement("div"); card.className = "recipe-card" + (canCraft ? "" : " disabled");
         card.innerHTML = '<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:1.4rem;">' + outItem.icon + '</span><div><div style="font-weight:700;font-size:0.86rem;">' + outItem.name + (rec.qty > 1 ? " x" + rec.qty : "") + '</div><div style="font-size:0.72rem;color:#94a3b8;">' + outItem.desc + '</div></div></div><div style="font-weight:800;font-size:0.82rem;color:#cbd5e1;">' + costParts.join(" ") + '</div>';
@@ -776,8 +673,8 @@
       const inp = document.getElementById("newProfileInput"), name = inp.value.trim(); if (!name) return;
       const id = "p" + Date.now();
       saveData.profiles[id] = {
-        name, clovers: 6, worlds: ["moo"], selectedWorld: "moo", bestTime: null, bestGhost: [], maxHearts: 3,
-        trophies: [], savedPets: [], savedCabins: [], mapRevealed: false,
+        name, clovers: 6, worlds: ["moo"], selectedWorld: "moo", bestTime: null, bestGhost: new Array(), maxHearts: 3,
+        trophies: new Array(), savedPets: new Array(), savedCabins: new Array(), mapRevealed: false,
         equipped: { armor: null, boots: null }, hotbar: ["wood_sword", "wood_pick", "glow_berries", "cabin_kit", null], selectedHotbar: 0,
         backpack: [
           { id: "wood", qty: 6 }, { id: "stick", qty: 2 }, { id: "glow_berries", qty: 3 }, { id: "cabin_kit", qty: 1 },
@@ -814,12 +711,12 @@
     const SUMMIT_Y = -4800, STRATOSPHERE_Y = -5750, SPACE_TOP_Y = -2400, CORE_BOTTOM_Y = 2200;
     const FOOTHILLS_MIN_X = -1500, FOOTHILLS_MAX_X = 2500;
     let player, mountainLayers, rockLedges, steamVents, lasers, chests, npcs, climbers, rivalClimbers, cavePortals, placedTables, cabins, enemies, projectiles, enemyShots, clovers, particles, boss;
-    let foothillTrees = [], foothillOres = [], foothillRuins = [], foothillHerds = [], foothillClovers = [], moonbloomClovers = [], mapStones = [], mineShaft = null;
-    let wildAnimals = [], companions = [], mountedPetIdx = -1;
-    let spaceCamps = [], spaceLedges = [], spaceOres = [], spaceEnemies = [], spaceClovers = [], spaceBoss = null;
-    let coreLedges = [], coreOres = [], coreEnemies = [], coreClovers = [], coreCamps = [], coreBoss = null;
+    let foothillTrees = new Array(), foothillOres = new Array(), foothillRuins = new Array(), foothillHerds = new Array(), foothillClovers = new Array(), moonbloomClovers = new Array(), mapStones = new Array(), mineShaft = null;
+    let wildAnimals = new Array(), companions = new Array(), mountedPetIdx = -1;
+    let spaceCamps = new Array(), spaceLedges = new Array(), spaceOres = new Array(), spaceEnemies = new Array(), spaceClovers = new Array(), spaceBoss = null;
+    let coreLedges = new Array(), coreOres = new Array(), coreEnemies = new Array(), coreClovers = new Array(), coreCamps = new Array(), coreBoss = null;
     let currentLocation = "mountain", activeCave = null, secretMeadow = null, savedMountainPos = { x: 0, y: 0 }, cabinReturnPos = { x: 0, y: 0, loc: "mountain" };
-    let currentGhost = [], ghostIdx = 0, beltTick = 0, healTick = 0, jetSoundTick = 0;
+    let currentGhost = new Array(), ghostIdx = 0, beltTick = 0, healTick = 0, jetSoundTick = 0;
     let cameraX = 0, cameraY = 0, activeCamp = null, startTime = 0, elapsedTime = 0, won = false;
     let timePhase = 1, timeTick = 0, windForce = 0, windTimer = 0;
 
@@ -876,16 +773,16 @@
       ["gameHud", "topRightBtns", "hotbarDock"].forEach((id) => document.getElementById(id).classList.remove("hidden"));
       document.getElementById("hudMpBadge").classList.toggle("hidden", !isCoop);
       screenState = "playing"; currentLocation = "mountain"; activeCave = null; secretMeadow = null;
-      placedTables = [];
+      placedTables = new Array();
       const prof = getProfile();
       const cx = canvas.width / 2;
-      cabins = (prof.savedCabins || []).map((c) => ({ x: c.x, y: c.y, loc: c.loc }));
-      companions = (prof.savedPets || []).map((sp, idx) => ({
+      cabins = (prof.savedCabins || new Array()).map((c) => ({ x: c.x, y: c.y, loc: c.loc }));
+      companions = (prof.savedPets || new Array()).map((sp, idx) => ({
         type: sp.type, name: sp.name, icon: sp.icon, evolved: Boolean(sp.evolved),
         x: cx - 40 - idx * 32, y: -34, facing: 1, atkCD: 0
       }));
       mountedPetIdx = -1;
-      won = false; cameraX = 0; cameraY = 0; particles = []; projectiles = []; enemyShots = []; currentGhost = []; ghostIdx = 0;
+      won = false; cameraX = 0; cameraY = 0; particles = new Array(); projectiles = new Array(); enemyShots = new Array(); currentGhost = new Array(); ghostIdx = 0;
       timePhase = 1; timeTick = 0; windForce = 0; windTimer = 0;
       startTime = performance.now(); elapsedTime = 0;
       activeCamp = { x: cx, y: 0, meters: 0, loc: "mountain" };
@@ -903,7 +800,7 @@
       const cx = canvas.width / 2;
       activeCamp = { x: cx, y: 0, meters: 0, loc: "space", id: "space_start" };
       player.x = cx - 17; player.y = -34; player.vx = 0; player.vy = 0; player.jetpackFuel = 100;
-      cameraX = 0; cameraY = 0; projectiles = []; enemyShots = [];
+      cameraX = 0; cameraY = 0; projectiles = new Array(); enemyShots = new Array();
       document.getElementById("hudZoneBadge").textContent = "🪐 Outer Space";
       playSound("rocket"); updateAmbientVolume("space");
     }
@@ -913,7 +810,7 @@
       const cx = canvas.width / 2;
       activeCamp = { x: cx, y: 0, meters: 0, loc: "mountain" };
       player.x = cx - 17; player.y = -34; player.vx = 0; player.vy = 0;
-      cameraX = 0; cameraY = 0; projectiles = []; enemyShots = [];
+      cameraX = 0; cameraY = 0; projectiles = new Array(); enemyShots = new Array();
       document.getElementById("hudZoneBadge").textContent = "🏔️ Foothills";
       playSound("rocket"); updateAmbientVolume("normal");
       openDialogue("🚀", "Landed at Basecamp", "Your Space Rocket touched back down at the Foothills!", 0);
@@ -924,7 +821,7 @@
       const cx = canvas.width / 2;
       activeCamp = { x: cx, y: 0, meters: 0, loc: "core", id: "core_top" };
       player.x = cx - 17; player.y = -34; player.vx = 0; player.vy = 0;
-      cameraX = 0; cameraY = 0; projectiles = []; enemyShots = [];
+      cameraX = 0; cameraY = 0; projectiles = new Array(); enemyShots = new Array();
       document.getElementById("hudZoneBadge").textContent = "🌋 Molten Core";
       playSound("cave"); updateAmbientVolume("normal");
       openDialogue("🌋", "Underground Molten Core", "Descended the quarry minecart shaft! Watch out for magma pools and mine Magma Cores 🔥!", 0);
@@ -934,7 +831,7 @@
       const cx = canvas.width / 2;
       coreLedges = [{ x: cx - 320, y: 0, w: 640, h: 36, conveyor: 0, strut: "both" }];
       coreCamps = [{ x: cx + 110, y: 0, id: "core_top" }];
-      coreOres = []; coreEnemies = []; coreClovers = [];
+      coreOres = new Array(); coreEnemies = new Array(); coreClovers = new Array();
       let curY = 120, tier = 0;
       while (curY < CORE_BOTTOM_Y - 120) {
         if (tier > 0 && tier % 7 === 0) {
@@ -961,7 +858,7 @@
       const cx = canvas.width / 2;
       spaceLedges = [{ x: cx - 320, y: 0, w: 640, h: 36, conveyor: 0, strut: "both" }];
       spaceCamps = [{ x: cx + 110, y: 0, id: "space_start" }];
-      spaceOres = []; spaceEnemies = []; spaceClovers = [];
+      spaceOres = new Array(); spaceEnemies = new Array(); spaceClovers = new Array();
       let curY = -115, tier = 0;
       while (curY > SPACE_TOP_Y + 120) {
         if (tier > 0 && tier % 8 === 0) {
@@ -986,7 +883,7 @@
 
     function createSecretMeadow(exitMountainPos) {
       const cx = canvas.width / 2, w = Math.min(1180, Math.max(920, canvas.width - 40)), leftX = cx - w / 2, rightX = cx + w / 2;
-      const trees = [], cows = [], meadowClovers = [], goldenClovers = [], farmPlots = [];
+      const trees = new Array(), cows = new Array(), meadowClovers = new Array(), goldenClovers = new Array(), farmPlots = new Array();
       for (let tx = leftX + 140; tx < rightX - 100; tx += 190) trees.push({ x: tx, y: 0, hp: 3, cut: false });
       for (let gx = leftX + 180; gx < rightX - 140; gx += 220) cows.push({ x: gx, y: -32, vx: (Math.random() > 0.5 ? 1 : -1) * 0.8, minX: leftX + 80, maxX: rightX - 80, facing: 1 });
       for (let i = 0; i < 4; i++) farmPlots.push({ x: cx - 150 + i * 70, y: 0, tilled: false, planted: false, growth: 0, ready: false });
@@ -1022,7 +919,7 @@
       const cave = {
         type: caveType, leftX, rightX, exitX: leftX + 55, parentPos: parentPortalPos,
         ledges: [{ x: leftX - 40, y: 0, w: roomW + 80, h: 160, isGround: true, conveyor: 0 }],
-        chests: [], npcs: [], enemies: [], clovers: [], ores: [], berries: [], springs: [], miniBoss: null, secretWall: null, huts: []
+        chests: new Array(), npcs: new Array(), enemies: new Array(), clovers: new Array(), ores: new Array(), berries: new Array(), springs: new Array(), miniBoss: null, secretWall: null, huts: new Array()
       };
       if (caveType === "frozen_merchant") {
         cave.ledges.push({ x: cx - 140, y: -95, w: 280, h: 26, conveyor: 0, strut: "both" }, { x: rightX - 180, y: -185, w: 150, h: 24, conveyor: 0, strut: "right" });
@@ -1062,10 +959,10 @@
     }
 
     function buildMoodyMountain() {
-      const prof = getProfile(), world = WORLDS.find((w) => w.id === prof.selectedWorld) || WORLDS[0];
+      const prof = getProfile(), world = WORLDS.find((w) => w.id === prof.selectedWorld) || WORLDS;
       const cx = canvas.width / 2, baseHalfW = Math.min(560, canvas.width * 0.48);
-      rockLedges = []; steamVents = []; lasers = []; chests = []; npcs = []; climbers = []; rivalClimbers = []; cavePortals = []; enemies = []; clovers = [];
-      foothillTrees = []; foothillOres = []; foothillRuins = []; foothillHerds = []; foothillClovers = []; moonbloomClovers = []; mapStones = [];
+      rockLedges = new Array(); steamVents = new Array(); lasers = new Array(); chests = new Array(); npcs = new Array(); climbers = new Array(); rivalClimbers = new Array(); cavePortals = new Array(); enemies = new Array(); clovers = new Array();
+      foothillTrees = new Array(); foothillOres = new Array(); foothillRuins = new Array(); foothillHerds = new Array(); foothillClovers = new Array(); moonbloomClovers = new Array(); mapStones = new Array();
 
       wildAnimals = [
         { type: "calf", name: "Baby Calf", icon: "🐄", x: cx + 120, y: -30, minX: cx + 70, maxX: cx + 220, vx: 0.9, facing: 1, tamed: false },
@@ -1094,9 +991,9 @@
       }
       mineShaft = { x: FOOTHILLS_MAX_X - 180, y: 0 };
 
-      mountainLayers = [];
+      mountainLayers = new Array();
       [{ offsetX: -140, scaleW: 0.85, peakY: SUMMIT_Y + 400, alpha: 0.25 }, { offsetX: 160, scaleW: 0.8, peakY: SUMMIT_Y + 700, alpha: 0.2 }, { offsetX: 0, scaleW: 1.0, peakY: SUMMIT_Y - 180, alpha: 0.42 }].forEach((cfg) => {
-        const left = [], right = [];
+        const left = new Array(), right = new Array();
         for (let i = 0; i <= 36; i++) {
           const t = i / 36, y = t * cfg.peakY, hw = baseHalfW * cfg.scaleW * (1 - t);
           left.push({ x: cx + cfg.offsetX - hw + Math.sin(i * 2.1 + cfg.offsetX) * 16 * (1 - t * 0.4), y });
@@ -1183,13 +1080,13 @@
       if (currentLocation === "space") return spaceEnemies;
       if (currentLocation === "core") return coreEnemies;
       if (currentLocation === "mountain") return enemies;
-      return [];
+      return new Array();
     }
     function getActiveChests() {
       if (currentLocation === "cave" && activeCave) return activeCave.chests;
       if (currentLocation === "secret_meadow" && secretMeadow) return secretMeadow.chests;
       if (currentLocation === "mountain") return chests;
-      return [];
+      return new Array();
     }
     function getActiveClovers() {
       if (currentLocation === "cave" && activeCave) return activeCave.clovers;
@@ -1197,7 +1094,7 @@
       if (currentLocation === "space") return spaceClovers;
       if (currentLocation === "core") return coreClovers;
       if (currentLocation === "mountain") return clovers;
-      return [];
+      return new Array();
     }
     function getSelectedHotbarItem() { const p = getProfile(), id = p.hotbar[p.selectedHotbar]; return id ? ITEMS[id] : null; }
     function cycleMountCompanion() { if (companions.length === 0) return; mountedPetIdx++; if (mountedPetIdx >= companions.length) mountedPetIdx = -1; playSound("jump"); updateHudStats(); }
@@ -1267,7 +1164,7 @@
             return;
           }
         }
-               for (const tr of foothillTrees) {
+        for (const tr of foothillTrees) {
           if (!tr.cut && Math.hypot(player.x + 17 - tr.x, player.y + 17 - (tr.y - 25)) < 68) {
             tr.hp -= Math.max(1, dmg); playSound("mine"); spawnBurst(tr.x, tr.y - 30, "#854d0e", 10);
             if (tr.hp <= 0) { tr.cut = true; addItemToBackpack("wood", 4); playSound("chest"); spawnBurst(tr.x, tr.y - 30, "#4ade80", 16); }
@@ -1276,7 +1173,7 @@
         }
       }
 
-      const oreList = currentLocation === "cave" && activeCave ? activeCave.ores : currentLocation === "space" ? spaceOres : currentLocation === "core" ? coreOres : currentLocation === "secret_meadow" && secretMeadow ? secretMeadow.skyOres : currentLocation === "mountain" ? foothillOres : [];
+            const oreList = currentLocation === "cave" && activeCave ? activeCave.ores : currentLocation === "space" ? spaceOres : currentLocation === "core" ? coreOres : currentLocation === "secret_meadow" && secretMeadow ? secretMeadow.skyOres : currentLocation === "mountain" ? foothillOres : new Array();
       for (const ore of oreList) {
         if (!ore.mined && Math.hypot(player.x + 17 - ore.x, player.y + 17 - ore.y) < 64) {
           if (minePower >= ore.req) {
@@ -1410,475 +1307,456 @@
               consumeItem("glow_berries", 1); wm.tamed = true;
               companions.push({ type: wm.type, name: wm.name, icon: wm.icon, x: wm.x, y: wm.y, facing: wm.facing, atkCD: 0, evolved: false });
               syncPetsToProfile();
-              playSound("win"); spawnBurst(wm.x, wm.y, "#facc15", 18); updateHudStats();
-              openDialogue(wm.icon, wm.name + " Tamed & Saved!", wm.type === "pegasus" ? "Press G to ride Pegasus for ultra-fast infinite flight!" : "Press G to ride Dire Wolf for blazing speed & 4-DMG attacks!", 0);
-            } else openDialogue(wm.icon, "Wild " + wm.name, "Hold Glow Berries 🍒 and press F to tame!", 0);
-            return true;
-          }
-        }
-        for (const fp of secretMeadow.farmPlots) {
-          if (Math.hypot(player.x + 17 - fp.x, player.y + 34 - fp.y) < 48) {
-            if (fp.ready) {
-              fp.planted = false; fp.ready = false; fp.growth = 0; fp.tilled = false;
-              getProfile().clovers += 4; addItemToBackpack("clover_seeds", 2); persistSave(); updateHudStats(); playSound("win");
-              spawnBurst(fp.x, fp.y - 16, "#facc15", 16);
-              openDialogue("🌟", "Golden Clover Harvested!", "+4 🍀 Clovers & 2 Golden Clover Seeds!", 0);
-            } else if (fp.tilled && !fp.planted) {
-              if (countItem("clover_seeds") > 0) { consumeItem("clover_seeds", 1); fp.planted = true; fp.growth = 0; playSound("clover"); spawnBurst(fp.x, fp.y - 8, "#4ade80", 10); }
-              else openDialogue("🌱", "Tilled Soil", "Need Golden Clover Seeds 🌱 (buy from the Hermit or open Pasture Chests)!", 0);
-            } else if (!fp.tilled) openDialogue("🌾", "Fertile Soil", "Hit this patch with Z to till, then press F to plant Golden Clover Seeds!", 0);
-            else openDialogue("🌿", "Growing Crop", "Growth: " + Math.round((fp.growth / 420) * 100) + "%", 0);
-            return true;
-          }
-        }
-        if (Math.hypot(player.x + 17 - secretMeadow.shrineX, player.y + 34 - 0) < 62) {
-          const p = getProfile();
-          if (companions.length === 0) openDialogue("⛩️", "Evolution Shrine", "Tame at least one pet first, then offer 15 🍀 here to awaken their Apex Mythic forms!", 0);
-          else if (companions.every((c) => c.evolved)) openDialogue("⛩️", "Apex Squad", "Your pets are already in Apex Mythic Form!", 0);
-          else if (p.clovers >= 15) {
-            p.clovers -= 15; const evo = { calf: "🐃", eagle: "🐉", goat: "🐏", pegasus: "🌟", wolf: "🔥" };
-            companions.forEach((c) => { c.evolved = true; c.icon = evo[c.type] || "🐉"; });
-            syncPetsToProfile(); updateHudStats(); playSound("win"); spawnBurst(secretMeadow.shrineX, -30, "#facc15", 26);
-            openDialogue("⛩️", "APEX EVOLUTION!", "Your pets evolved into Apex Mythic Forms (5 DMG & boosted speed/flight)!", 0);
-          } else openDialogue("⛩️", "Evolution Shrine", "Offer 15 🍀 Clovers to evolve your entire pet squad!", 0);
-          return true;
-        }
-        if (Math.hypot(player.x + 17 - secretMeadow.forgeX, player.y + 34 - 0) < 62) {
-          const p = getProfile();
-          if (countItem("star_sapphire") >= 1 && p.clovers >= 10) {
-            consumeItem("star_sapphire", 1); p.clovers -= 10;
-            const rewardId = (countItem("sunfire_sword") > 0 && countItem("stormcaller_bow") === 0) ? "stormcaller_bow" : "sunfire_sword";
-            addItemToBackpack(rewardId, 1);
-            if (!p.hotbar.includes(rewardId)) { const emp = p.hotbar.indexOf(null); if (emp !== -1) p.hotbar[emp] = rewardId; }
-            persistSave(); playSound("win"); spawnBurst(secretMeadow.forgeX, -24, "#fb923c", 22);
-            openDialogue(ITEMS[rewardId].icon, "Mythic Weapon Forged!", "Forged " + ITEMS[rewardId].name + "!", 0);
-          } else openDialogue("⚒️", "Mythic Pasture Forge", "Bring 1 Star-Sapphire 💠 (from Sky-Canopy Islands above) + 10 🍀 Clovers!", 0);
-          return true;
-        }
-        if (Math.hypot(player.x + 17 - secretMeadow.wellX, player.y + 34 - 0) < 62) {
-          const p = getProfile();
-          if (p.clovers >= 5) {
-            p.clovers -= 5; const roll = Math.floor(Math.random() * 3);
-            if (roll === 0 && p.maxHearts < 6) { p.maxHearts++; player.hp = getEffectiveMaxHearts(); openDialogue("⛲", "Wishing Well Blessing", "+1 Permanent Max Heart!", 0); }
-            else if (roll === 1) { p.clovers += 15; openDialogue("⛲", "Golden Jackpot!", "+15 Golden Clovers!", 0); }
-            else { addItemToBackpack("diamond", 2); addItemToBackpack("clover_seeds", 2); openDialogue("⛲", "Treasure Blessing!", "Received 2 Diamonds 💎 & 2 Clover Seeds 🌱!", 0); }
-            persistSave(); updateHudStats(); playSound("win");
-          } else openDialogue("⛲", "Ancient Wishing Well", "Toss 5 🍀 Clovers for a random mythic blessing!", 0);
-          return true;
-        }
-        if (Math.hypot(player.x + 17 - secretMeadow.hermitX, player.y + 34 - 0) < 62) {
-          const p = getProfile();
-          if (p.clovers >= 4) {
-            p.clovers -= 4; addItemToBackpack("clover_seeds", 2); addItemToBackpack("glow_berries", 2); persistSave(); playSound("clover");
-            openDialogue("🧙‍♂️", "Pasture Hermit", "Traded 4 🍀 for 2 Golden Clover Seeds 🌱 & 2 Glow Berries 🍒!", 0);
-          } else openDialogue("🧙‍♂️", "Pasture Hermit", "Trade 4 🍀 Clovers here for Golden Clover Seeds & Glow Berries!", 0);
-          return true;
-        }
-        for (const ch of secretMeadow.chests) if (Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 58) { tryOpenChest(ch); return true; }
-        return false;
-      }
-      if (currentLocation === "cave" && activeCave) {
-        if (Math.hypot(player.x + 17 - activeCave.exitX, player.y + 17 - 0) < 62) {
-          currentLocation = "mountain"; activeCave = null; player.x = savedMountainPos.x; player.y = savedMountainPos.y; player.vx = 0; player.vy = 0;
-          projectiles = []; enemyShots = []; document.getElementById("hudZoneBadge").textContent = "🏔️ Ridge"; playSound("cave"); updateAmbientVolume(); return true;
-        }
-        if (activeCave.berries) {
-          for (const br of activeCave.berries) {
-            if (!br.harvested && Math.hypot(player.x + 17 - br.x, player.y + 17 - br.y) < 52) {
-              br.harvested = true; addItemToBackpack("glow_berries", 2); const p = getProfile();
-              if (!p.hotbar.includes("glow_berries")) { const emp = p.hotbar.indexOf(null); if (emp !== -1) p.hotbar[emp] = "glow_berries"; }
-              persistSave(); playSound("clover"); spawnBurst(br.x, br.y, "#f43f5e", 10); return true;
-            }
-          }
-        }
-        for (const npc of activeCave.npcs) {
-          if (Math.hypot(player.x + 17 - npc.x, player.y + 17 - npc.y) < 65) {
-            if (npc.isFrozenShop) openMerchantShop(true);
-            else { const gift = npc.gifted ? 0 : (npc.gift || 0); npc.gifted = true; openDialogue(npc.icon, npc.name, npc.lines.join(" "), gift); }
-            return true;
-          }
-        }
-        for (const ch of activeCave.chests) if (Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 58) { tryOpenChest(ch); return true; }
-        return false;
-      }
-      for (const cp of cavePortals) {
-        if (Math.hypot(player.x + 17 - cp.x, player.y + 17 - cp.y) < 62) {
-          if (cp.sealed) { openDialogue("🪨", "Blocked Cavern Fissure", "A heavy boulder blocks this cave mouth—smash it open with a Pickaxe [Z]!", 0); return true; }
-          savedMountainPos = { x: player.x, y: player.y }; currentLocation = "cave"; activeCave = cp.caveData;
-          player.x = activeCave.exitX + 35; player.y = -34; player.vx = 0; player.vy = 0; cameraX = 0; cameraY = 0; projectiles = []; enemyShots = [];
-          const zl = { frozen_merchant: "❄️ Ice Cavern", mini_boss: "👹 Warden Cave", frozen_village: "🏘️ Frozen Village", hot_springs: "♨️ Hot Springs", lush_cave: "🌿 Lush Cave", forked_paths: "🕯️ Deep Tunnels" };
-          document.getElementById("hudZoneBadge").textContent = zl[activeCave.type] || "🕯️ Cavern";
-          playSound("cave"); updateAmbientVolume(); return true;
-        }
-      }
-      for (const cl of climbers) if (Math.hypot(player.x + 17 - cl.x, player.y + 17 - cl.y) < 68) { const g = cl.gifted ? 0 : cl.gift; cl.gifted = true; openDialogue(cl.icon, cl.name, cl.lines.join(" "), g); return true; }
-      for (const npc of npcs) if (Math.hypot(player.x + 17 - npc.x, player.y + 17 - npc.y) < 65) { openMerchantShop(false); return true; }
-      for (const ch of chests) if (Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 58) { tryOpenChest(ch); return true; }
-      return false;
-    }
-
-    function tryOpenChest(ch) {
-      if (ch.lockedByBoss && activeCave && activeCave.miniBoss && !activeCave.miniBoss.defeated) { openDialogue("🔒", "Sealed Vault", "Defeat the Cave Warden to unseal this chest!", 0); return; }
-      openChestModal(ch);
-    }
-    function damageEnemy(en, dmg, knockVx) {
-      en.hp -= dmg; en.hitFlash = 10; en.x += knockVx; spawnBurst(en.x + 15, en.y + 15, "#f87171", 9);
-      if (en.hp <= 0) { en.alive = false; getProfile().clovers += 2; persistSave(); playSound("hurt"); spawnBurst(en.x + 15, en.y + 15, "#cbd5e1", 12); updateHudStats(); }
-    }
-    function damageMiniBoss(mb, dmg) {
-      if (mb.hitFlash > 0) return;
-      mb.hp -= dmg; mb.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 7; spawnBurst(mb.x + 28, mb.y + 28, "#f87171", 14);
-      if (mb.hp <= 0) {
-        mb.defeated = true; getProfile().clovers += 8; awardTrophy("warden", "🪓", "Warden's Cleaver");
-        persistSave(); playSound("win"); updateAmbientVolume("normal"); spawnBurst(mb.x + 28, mb.y + 28, "#e2e8f0", 24); updateHudStats();
-      }
-    }
-    function damageBoss(dmg, fromNetwork) {
-      if (boss.hitFlash > 0) return;
-      if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "mountain", dmg });
-      boss.hp -= dmg; boss.hitFlash = 14; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 8; spawnBurst(boss.x + 32, boss.y + 32, "#e2e8f0", 14);
-      if (boss.hp <= 0) {
-        boss.defeated = true; const prof = getProfile(); prof.clovers += 20; addItemToBackpack("space_rocket", 1);
-        awardTrophy(boss.worldId, boss.emoji, boss.name + " Trophy");
-        if (!prof.hotbar.includes("space_rocket")) { const emp = prof.hotbar.indexOf(null); if (emp !== -1) prof.hotbar[emp] = "space_rocket"; }
-        persistSave(); playSound("win"); updateAmbientVolume("normal");
-        openDialogue("🚀", "Space Rocket Acquired!", "The Summit Guardian dropped a reusable Space Rocket 🚀 & a Boss Trophy for your Cabin!", 0);
-      }
-    }
-    function damageCoreBoss(dmg, fromNetwork) {
-      if (coreBoss.hitFlash > 0) return;
-      if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "core", dmg });
-      coreBoss.hp -= dmg; coreBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 10; spawnBurst(coreBoss.x + 36, coreBoss.y + 36, "#fb923c", 18);
-      if (coreBoss.hp <= 0) {
-        coreBoss.defeated = true; const prof = getProfile(); prof.clovers += 30; addItemToBackpack("magma_core", 3);
-        awardTrophy("core_dragon", "🐉", "Core Dragon Fang");
-        persistSave(); playSound("win"); updateAmbientVolume("normal"); updateHudStats();
-        openDialogue("🐉", "Core Dragon Defeated!", "Claimed 30 🍀 Clovers, 3 Magma Cores 🌋, and the Core Dragon Fang trophy!", 0);
-      }
-    }
-    function damageSpaceBoss(dmg, fromNetwork) {
-      if (spaceBoss.hitFlash > 0) return;
-      if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "space", dmg });
-      spaceBoss.hp -= dmg; spaceBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 10; spawnBurst(spaceBoss.x + 36, spaceBoss.y + 36, "#fbbf24", 18);
-      if (spaceBoss.hp <= 0) {
-        spaceBoss.defeated = true; won = true; const prof = getProfile(); prof.clovers += 40;
-        awardTrophy("cosmic_emperor", "👑", "Cosmic Emperor Crown");
-        if (!prof.bestTime || elapsedTime < prof.bestTime) { prof.bestTime = elapsedTime; prof.bestGhost = currentGhost; }
-        persistSave(); playSound("win"); updateAmbientVolume("victory");
-        document.getElementById("vicTime").textContent = elapsedTime.toFixed(1) + "s";
-        document.getElementById("vicBest").textContent = prof.bestTime.toFixed(1) + "s";
-        document.getElementById("victoryScreen").classList.remove("hidden");
-      }
-    }
-    function damagePlayer() {
-      if (player.invuln > 0 || player.dashTimer > 0) return;
-      player.hp--; player.invuln = 65; player.vy = -7; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 12;
-      spawnBurst(player.x + 17, player.y + 17, "#ef4444", 12); updateHudStats();
-      if (player.hp <= 0) respawnBasecamp();
-    }
-    function respawnBasecamp() {
-      currentLocation = activeCamp.loc || "mountain"; activeCave = null;
-      document.getElementById("hudZoneBadge").textContent = currentLocation === "space" ? "🪐 Outer Space" : currentLocation === "core" ? "🌋 Molten Core" : "🏔️ Foothills";
-      player.x = activeCamp.x - 17; player.y = activeCamp.y - 34; player.vx = 0; player.vy = 0;
-      player.hp = getEffectiveMaxHearts(); player.jetpackFuel = 100; player.invuln = 60;
-      cameraX = 0; cameraY = Math.min(0, player.y + canvas.height * 0.45);
-      if (boss && !boss.defeated) { boss.active = false; boss.hp = boss.maxHp; boss.x = canvas.width / 2 - 32; boss.state = "idle"; }
-      enemyShots = []; updateHudStats(); updateAmbientVolume();
-    }
-    function updateHudStats() {
-      const p = getProfile(); let heartsStr = "";
-      for (let i = 0; i < player.hp; i++) heartsStr += "❤️";
-      for (let i = player.hp; i < getEffectiveMaxHearts(); i++) heartsStr += "🖤";
-      document.getElementById("hudHearts").textContent = heartsStr;
-      document.getElementById("hudClovers").textContent = p.clovers;
-      document.getElementById("hudTimeBadge").textContent = TIME_PHASES[timePhase].label;
-      const petBadge = document.getElementById("hudPetBadge"), mount = getMountedPet();
-      if (companions.length > 0) {
-        petBadge.classList.remove("hidden");
-        petBadge.textContent = mount ? ("Riding " + mount.icon + " [G]") : (companions.map((c) => c.icon).join("") + " [G to Ride]");
-      } else petBadge.classList.add("hidden");
-      const hasJetpack = p.equipped.boots === "milk_jetpack";
-      document.getElementById("hudJetpackBadge").classList.toggle("hidden", !hasJetpack);
-      if (hasJetpack && player) document.getElementById("hudFuel").textContent = Math.round(player.jetpackFuel) + "%";
-    }
-
-    function update() {
-      if (screenState !== "playing" || activeDialogue) return;
-      const prof = getProfile(), world = WORLDS.find((w) => w.id === prof.selectedWorld) || WORLDS[0];
-      const activeGrav = currentLocation === "space" ? 0.24 : world.grav, mount = getMountedPet();
-      beltTick = (beltTick + 1) % 24;
-
-      if (localEmote && --localEmote.timer <= 0) localEmote = null;
-      if (remotePlayer && remotePlayer.emote && --remotePlayer.emote.timer <= 0) remotePlayer.emote = null;
-      if (mpConn && mpConn.open && ++mpSyncTick % 2 === 0) {
-        mpConn.send({
-          type: "state",
-          name: prof.name,
-          x: Math.round(player.x),
-          y: Math.round(player.y),
-          facing: player.facing,
-          loc: currentLocation,
-          meleeTimer: player.meleeTimer,
-          emote: localEmote
-        });
-      }
-
-      if (++timeTick >= 2700) {
-        timeTick = 0;
-        timePhase = (timePhase + 1) % TIME_PHASES.length;
-        updateHudStats();
-      }
-
-      if (currentLocation === "mountain" && player.y < -1800) {
-        if (++windTimer % 420 === 0) windForce = (Math.random() > 0.5 ? 1 : -1) * 1.45;
-        if (windTimer % 420 > 180) windForce = 0;
-      } else windForce = 0;
-
-      if (!won) {
-        elapsedTime = (performance.now() - startTime) / 1000;
-        if (currentLocation === "mountain" && currentGhost.length < 9000 && Math.floor(elapsedTime * 30) > currentGhost.length) currentGhost.push({ x: Math.round(player.x), y: Math.round(player.y), facing: player.facing });
-        ghostIdx = Math.floor(elapsedTime * 30);
-      }
-      if (shakeTimer > 0) shakeTimer--;
-      if (player.invuln > 0) player.invuln--;
-      if (player.dashCD > 0) player.dashCD--;
-      if (player.meleeTimer > 0) player.meleeTimer--;
-      if (player.meleeCD > 0) player.meleeCD--;
-      if (player.rangedCD > 0) player.rangedCD--;
-
-      let move = 0;
-      if (keys["arrowleft"]) { move -= 1; player.facing = -1; }
-      if (keys["arrowright"]) { move += 1; player.facing = 1; }
-      const hasJetpack = prof.equipped.boots === "milk_jetpack", holdingThrust = keys[" "] || keys["w"] || keys["arrowup"];
-      const mountSpeedBonus = mount ? (mount.type === "wolf" || mount.evolved ? 3.2 : 1.8) : 0;
-      player.jetpacking = false;
-
-      let onIce = false;
-      for (const b of getActiveLedges()) {
-        if (b.ice && Math.abs((player.y + player.h) - b.y) < 6 && player.x + player.w > b.x && player.x < b.x + b.w) { onIce = true; break; }
-      }
-      const friction = onIce ? 0.96 : 0.8;
-
-      if (player.dashTimer > 0) { player.dashTimer--; player.vx = player.facing * 14; player.vy = 0; }
-      else if (mount && (mount.type === "eagle" || mount.type === "pegasus") && holdingThrust) {
-        player.grounded = false;
-        const flyMax = mount.type === "pegasus" || mount.evolved ? -9.2 : -8.2;
-        player.vy = Math.max(flyMax, player.vy - 0.98);
-        player.vx = move !== 0 ? player.vx + (move * (player.speed + mountSpeedBonus + 1.0) - player.vx) * 0.25 : player.vx * friction;
-        spawnBurst(player.x + 17, player.y + 30, mount.type === "pegasus" ? "#facc15" : "#cbd5e1", 1);
-      } else if (hasJetpack && !player.grounded && holdingThrust && player.jetpackFuel > 0) {
-        player.jetpacking = true; player.jetpackFuel = Math.max(0, player.jetpackFuel - 1.1);
-        player.vy = Math.max(-7.5, player.vy - 0.88);
-        player.vx = move !== 0 ? player.vx + (move * (player.speed + 1.2) - player.vx) * 0.25 : player.vx * friction;
-        spawnBurst(player.x + 17, player.y + 34, "#ffffff", 1);
-        if (++jetSoundTick % 7 === 0) playSound("jetpack");
-        updateHudStats();
-      } else {
-        player.vx = move !== 0 ? player.vx + (move * (player.speed + mountSpeedBonus) - player.vx) * (onIce ? 0.08 : 0.25) : player.vx * friction;
-        player.vy += activeGrav;
-      }
-      if (hasJetpack && player.grounded && player.jetpackFuel < 100) { player.jetpackFuel = Math.min(100, player.jetpackFuel + 2.5); updateHudStats(); }
-
-      player.x += player.vx + windForce;
-      if (currentLocation === "mountain" && player.y <= STRATOSPHERE_Y) { enterSpaceDimension(); return; }
-
-      if (currentLocation === "cabin_interior") {
-        const cx = canvas.width / 2;
-        if (player.x < cx - 245) player.x = cx - 245;
-        if (player.x + player.w > cx + 245) player.x = cx + 245 - player.w;
-      } else if (currentLocation === "cave" && activeCave) {
-        if (player.x < activeCave.leftX + 8) player.x = activeCave.leftX + 8;
-        if (activeCave.secretWall && activeCave.secretWall.broken && player.x + player.w > activeCave.rightX - 14) {
-          secretMeadow = createSecretMeadow(activeCave.parentPos || savedMountainPos);
-          currentLocation = "secret_meadow"; activeCave = null;
-          player.x = secretMeadow.exitX + 40; player.y = -34; player.vx = 0; player.vy = 0;
-          document.getElementById("hudZoneBadge").textContent = "🌿 Pasture";
-          playSound("win"); updateAmbientVolume("happy"); return;
-        } else if (player.x + player.w > activeCave.rightX - 8) player.x = activeCave.rightX - 8 - player.w;
-      } else if (currentLocation === "secret_meadow" && secretMeadow) {
-        if (player.x < secretMeadow.leftX + 8) player.x = secretMeadow.leftX + 8;
-        if (player.x + player.w > secretMeadow.rightX - 8) player.x = secretMeadow.rightX - 8 - player.w;
-      } else if (currentLocation === "mountain" && player.y >= -60) {
-        if (player.x < FOOTHILLS_MIN_X) player.x = FOOTHILLS_MIN_X;
-        if (player.x + player.w > FOOTHILLS_MAX_X) player.x = FOOTHILLS_MAX_X - player.w;
-        const cx = canvas.width / 2;
-        if (player.x < cx - 420) document.getElementById("hudZoneBadge").textContent = "🌾 Clover Pasture";
-        else if (player.x > cx + 420) document.getElementById("hudZoneBadge").textContent = "🌲 Timberline Quarry";
-        else document.getElementById("hudZoneBadge").textContent = "🏔️ Foothills";
-      } else {
-        if (player.x < 10) player.x = 10;
-        if (player.x + player.w > canvas.width - 40) player.x = canvas.width - 40 - player.w;
-      }
-
-      const prevBottom = player.y + player.h;
-      player.y += player.vy; player.grounded = false;
-      for (const b of getActiveLedges()) {
-        if (b.fragile && b.brokenTimer > 0) {
-          b.brokenTimer++;
-          if (b.brokenTimer > 180) b.brokenTimer = 0;
-          continue;
-        }
-        if (player.vy >= 0 && player.x + player.w - 6 > b.x && player.x + 6 < b.x + b.w && prevBottom <= b.y + 12 && player.y + player.h >= b.y) {
-          player.y = b.y - player.h; player.vy = 0; player.grounded = true;
-          player.jumps = (mount && (mount.type === "goat" || mount.evolved)) ? 3 : 2;
-          if (b.conveyor) player.x += b.conveyor * 2.2;
-          if (b.fragile) {
-            b.stepTimer = (b.stepTimer || 0) + 1;
-            if (b.stepTimer > 65) { b.brokenTimer = 1; b.stepTimer = 0; spawnBurst(b.x + b.w / 2, b.y + 10, "#94a3b8", 12); }
-          }
-          break;
-        }
-      }
-
-      for (let i = 0; i < companions.length; i++) {
-        const pet = companions[i]; pet.facing = player.facing;
-        if (i === mountedPetIdx) { pet.x = player.x; pet.y = player.y + 8; }
-        else { pet.x += (player.x - player.facing * ((i + 1) * 34) - pet.x) * 0.14; pet.y += (player.y - pet.y) * 0.16; }
-        if (pet.atkCD > 0) pet.atkCD--;
-        else {
-          for (const en of getActiveEnemies()) {
-            if (en.alive && Math.hypot(pet.x - en.x, pet.y - en.y) < 85) {
-              pet.atkCD = 44; damageEnemy(en, pet.evolved ? 5 : (pet.type === "wolf" ? 4 : 2), pet.facing * 6); break;
-            }
-          }
-        }
-      }
-
-      if (currentLocation === "cave" && activeCave && activeCave.springs) {
-        for (const sp of activeCave.springs) {
-          if (player.x + 17 > sp.x && player.x + 17 < sp.x + sp.w && player.y + 34 >= sp.y) {
-            healTick++; if (healTick % 12 === 0) spawnBurst(player.x + 17, player.y + 28, "#7dd3fc", 2);
-            if (healTick >= 90 && player.hp < getEffectiveMaxHearts()) { healTick = 0; player.hp++; playSound("clover"); updateHudStats(); }
-          }
-        }
-      }
-      if (currentLocation === "secret_meadow" && secretMeadow) {
-        for (const cw of secretMeadow.cows) { cw.x += cw.vx; if (cw.x < cw.minX || cw.x > cw.maxX) { cw.vx *= -1; cw.facing = Math.sign(cw.vx); } }
-        for (const wm of secretMeadow.wildMounts) { if (!wm.tamed) { wm.x += wm.vx; if (wm.x < wm.minX || wm.x > wm.maxX) { wm.vx *= -1; wm.facing = Math.sign(wm.vx); } } }
-        for (const fp of secretMeadow.farmPlots) {
-          if (fp.planted && !fp.ready) { fp.growth++; if (fp.growth >= 420) { fp.ready = true; spawnBurst(fp.x, fp.y - 16, "#facc15", 10); } }
-        }
-        for (const m of secretMeadow.mushrooms) {
-          if (Math.hypot(player.x + 17 - m.x, player.y + 34 - m.y) < 34 && player.vy >= -2) {
-            player.vy = -17.2; player.jumps = 2; playSound("steam"); spawnBurst(m.x, m.y - 10, "#f87171", 12);
-          }
-        }
-        for (const gc of secretMeadow.goldenClovers) {
-          gc.bob += 0.09;
-          if (!gc.collected && Math.hypot(player.x + 17 - gc.x, player.y + 17 - gc.y) < 34) {
-            gc.collected = true; prof.clovers += 4; persistSave(); playSound("win"); spawnBurst(gc.x, gc.y, "#facc15", 14); updateHudStats();
-          }
-        }
-      }
-      if (currentLocation === "mountain") {
-        for (const fh of foothillHerds) { fh.x += fh.vx; if (fh.x < fh.minX || fh.x > fh.maxX) { fh.vx *= -1; fh.facing = Math.sign(fh.vx); } }
-        for (const fc of foothillClovers) { fc.bob += 0.08; if (!fc.collected && Math.hypot(player.x + 17 - fc.x, player.y + 17 - fc.y) < 32) { fc.collected = true; prof.clovers++; persistSave(); playSound("clover"); updateHudStats(); } }
-        if (timePhase === 3) {
-          for (const mc of moonbloomClovers) { mc.bob += 0.09; if (!mc.collected && Math.hypot(player.x + 17 - mc.x, player.y + 17 - mc.y) < 34) { mc.collected = true; prof.clovers += 5; persistSave(); playSound("win"); spawnBurst(mc.x, mc.y, "#a5b4fc", 16); updateHudStats(); } }
-        }
-        for (const wa of wildAnimals) if (!wa.tamed) { wa.x += wa.vx; if (wa.x < wa.minX || wa.x > wa.maxX) { wa.vx *= -1; wa.facing = Math.sign(wa.vx); } }
-        for (const sv of steamVents) if (Math.hypot(player.x + 17 - sv.x, player.y + 17 - sv.y) < 34 && player.vy > -14) { player.vy = -17.5; player.jumps = 2; playSound("steam"); spawnBurst(sv.x, sv.y, "#cbd5e1", 12); }
-        for (const lz of lasers) { lz.timer = (lz.timer + 1) % 160; if (lz.timer < 70 && Math.abs(player.x + 17 - lz.x) < 16 && player.y + player.h > lz.y && player.y < lz.y + lz.len) damagePlayer(); }
-        for (const npc of npcs) if (Math.hypot(player.x + 17 - npc.x, player.y + 17 - npc.y) < 58 && activeCamp.meters !== npc.meters) { activeCamp = { x: npc.x - 40, y: npc.y, meters: npc.meters, loc: "mountain" }; player.hp = getEffectiveMaxHearts(); updateHudStats(); playSound("clover"); }
-        for (const cl of [...climbers, ...rivalClimbers]) {
-          cl.vy += world.grav; const prevClBot = cl.y + 34; cl.y += cl.vy; let clG = false;
-          for (const b of rockLedges) if (cl.vy >= 0 && cl.x + 28 > b.x && cl.x + 6 < b.x + b.w && prevClBot <= b.y + 12 && cl.y + 34 >= b.y) { cl.y = b.y - 34; cl.vy = 0; clG = true; break; }
-          if (clG && --cl.jumpCD <= 0 && cl.y > SUMMIT_Y + 300) {
-            const h = rockLedges.find((b) => !b.isGround && b.y < cl.y - 30 && b.y > cl.y - 140);
-            if (h) { const tx = h.x + h.w * 0.5 - 17; cl.facing = tx > cl.x ? 1 : -1; cl.x += (tx - cl.x) * 0.28; cl.vy = -12.4; }
-            cl.jumpCD = 85 + Math.floor(Math.random() * 45);
-          }
-        }
-      }
-      if (currentLocation === "space") {
-        for (const sc of spaceCamps) if (Math.hypot(player.x + 17 - sc.x, player.y + 34 - sc.y) < 52 && activeCamp.id !== sc.id) { activeCamp = { x: sc.x, y: sc.y, meters: Math.round(-sc.y / 10), loc: "space", id: sc.id }; player.hp = getEffectiveMaxHearts(); player.jetpackFuel = 100; updateHudStats(); playSound("clover"); }
-      }
-      if (currentLocation === "core") {
-        for (const cc of coreCamps) if (Math.hypot(player.x + 17 - cc.x, player.y + 34 - cc.y) < 52 && activeCamp.id !== cc.id) { activeCamp = { x: cc.x, y: cc.y, meters: 0, loc: "core", id: cc.id }; player.hp = getEffectiveMaxHearts(); updateHudStats(); playSound("clover"); }
-      }
-
-      for (let i = projectiles.length - 1; i >= 0; i--) {
-        const pr = projectiles[i]; pr.x += pr.vx; pr.y += (pr.vy || 0); pr.life--; let hit = false;
-        for (const en of getActiveEnemies()) if (en.alive && pr.x > en.x && pr.x < en.x + en.w && pr.y > en.y && pr.y < en.y + en.h) { damageEnemy(en, pr.dmg, Math.sign(pr.vx) * 5); if (!pr.piercing) { hit = true; break; } }
-        if (!hit && currentLocation === "cave" && activeCave && activeCave.miniBoss && !activeCave.miniBoss.defeated) { const mb = activeCave.miniBoss; if (pr.x > mb.x && pr.x < mb.x + mb.w && pr.y > mb.y && pr.y < mb.y + mb.h) { damageMiniBoss(mb, pr.dmg); if (!pr.piercing) hit = true; } }
-        if (!hit && currentLocation === "mountain" && boss && boss.active && !boss.defeated && pr.x > boss.x && pr.x < boss.x + boss.w && pr.y > boss.y && pr.y < boss.y + boss.h) { damageBoss(pr.dmg); if (!pr.piercing) hit = true; }
-        if (!hit && currentLocation === "space" && spaceBoss && !spaceBoss.defeated && pr.x > spaceBoss.x && pr.x < spaceBoss.x + spaceBoss.w && pr.y > spaceBoss.y && pr.y < spaceBoss.y + spaceBoss.h) { damageSpaceBoss(pr.dmg); if (!pr.piercing) hit = true; }
-        if (!hit && currentLocation === "core" && coreBoss && !coreBoss.defeated && pr.x > coreBoss.x && pr.x < coreBoss.x + coreBoss.w && pr.y > coreBoss.y && pr.y < coreBoss.y + coreBoss.h) { damageCoreBoss(pr.dmg); if (!pr.piercing) hit = true; }
-        if (hit || pr.life <= 0) projectiles.splice(i, 1);
-      }
-      for (let i = enemyShots.length - 1; i >= 0; i--) {
-        const es = enemyShots[i]; es.x += es.vx; es.y += es.vy; es.life--;
-        if (Math.hypot(player.x + 17 - es.x, player.y + 17 - es.y) < 20) { damagePlayer(); enemyShots.splice(i, 1); continue; }
-        if (es.life <= 0) enemyShots.splice(i, 1);
-      }
-      for (const en of getActiveEnemies()) {
-        if (!en.alive) continue;
-        if (en.hitFlash > 0) en.hitFlash--;
-        en.x += en.vx; if (en.x < en.minX || en.x > en.maxX) en.vx *= -1;
-        if (en.ranged && Math.abs(player.y - en.y) < 160 && --en.shootCD <= 0) { en.shootCD = 130; enemyShots.push({ x: en.x + 15, y: en.y + 15, vx: (player.x < en.x ? -1 : 1) * 5.2, vy: 0, life: 95 }); }
-        if (player.x + 28 > en.x && player.x + 6 < en.x + en.w && player.y + 28 > en.y && player.y + 6 < en.y + en.h) damagePlayer();
-      }
-      if (currentLocation === "cave" && activeCave && activeCave.miniBoss && !activeCave.miniBoss.defeated) {
-        const mb = activeCave.miniBoss; if (mb.hitFlash > 0) mb.hitFlash--; mb.x += mb.vx;
-        if (mb.x <= mb.leftWall || mb.x + mb.w >= mb.rightWall) { mb.vx *= -1; mb.facing = Math.sign(mb.vx); }
-        if (--mb.shootCD <= 0) { mb.shootCD = 85; enemyShots.push({ x: mb.x + 28, y: mb.y + 32, vx: (player.x < mb.x ? -1 : 1) * 6.0, vy: 0, life: 95 }); }
-        if (player.x + 28 > mb.x && player.x + 6 < mb.x + mb.w && player.y + 30 > mb.y && player.y + 6 < mb.y + mb.h) damagePlayer();
-      }
-      if (currentLocation === "mountain" && boss && !boss.defeated) {
-        if (!boss.active && player.y <= SUMMIT_Y + 40 && player.y >= SUMMIT_Y - 120) { boss.active = true; updateAmbientVolume("boss"); }
-        if (boss.active) {
-          if (boss.hitFlash > 0) boss.hitFlash--; boss.timer--;
-          if (boss.state === "idle") {
-            boss.facing = player.x < boss.x ? -1 : 1;
-            if (boss.timer <= 0) {
-              boss.state = "charge"; boss.vx = boss.facing * (boss.worldId === "spacemilk" ? 8.5 : 7.0); boss.timer = 75;
-              if (boss.worldId === "cheddar" || boss.worldId === "spacemilk") enemyShots.push({ x: boss.x + 32, y: boss.y + 42, vx: boss.facing * 6.5, vy: 0, life: 90 });
-            }
-          } else if (boss.state === "charge") { boss.x += boss.vx; if (boss.x <= boss.leftWall || boss.x + boss.w >= boss.rightWall) { boss.state = "idle"; boss.timer = 50; } }
-          if (player.x + 28 > boss.x && player.x + 6 < boss.x + boss.w && player.y + 30 > boss.y && player.y + 6 < boss.y + boss.h) damagePlayer();
-        }
-      }
-      if (currentLocation === "space" && spaceBoss && !spaceBoss.defeated) {
-        if (spaceBoss.hitFlash > 0) spaceBoss.hitFlash--; spaceBoss.x += spaceBoss.vx;
-        if (spaceBoss.x <= spaceBoss.leftWall || spaceBoss.x + spaceBoss.w >= spaceBoss.rightWall) { spaceBoss.vx *= -1; spaceBoss.facing = Math.sign(spaceBoss.vx); }
-        if (player.y <= SPACE_TOP_Y + 140 && --spaceBoss.shootCD <= 0) { spaceBoss.shootCD = 60; enemyShots.push({ x: spaceBoss.x + 36, y: spaceBoss.y + 38, vx: (player.x < spaceBoss.x ? -1 : 1) * 6.8, vy: 0, life: 95 }); }
-        if (player.x + 28 > spaceBoss.x && player.x + 6 < spaceBoss.x + spaceBoss.w && player.y + 30 > spaceBoss.y && player.y + 6 < spaceBoss.y + spaceBoss.h) damagePlayer();
-      }
-      if (currentLocation === "core" && coreBoss && !coreBoss.defeated) {
-        if (coreBoss.hitFlash > 0) coreBoss.hitFlash--; coreBoss.x += coreBoss.vx;
-        if (coreBoss.x <= coreBoss.leftWall || coreBoss.x + coreBoss.w >= coreBoss.rightWall) { coreBoss.vx *= -1; coreBoss.facing = Math.sign(coreBoss.vx); }
-        if (player.y >= CORE_BOTTOM_Y - 180 && --coreBoss.shootCD <= 0) { coreBoss.shootCD = 62; enemyShots.push({ x: coreBoss.x + 36, y: coreBoss.y + 38, vx: (player.x < coreBoss.x ? -1 : 1) * 6.5, vy: 0, life: 95 }); }
-        if (player.x + 28 > coreBoss.x && player.x + 6 < coreBoss.x + coreBoss.w && player.y + 30 > coreBoss.y && player.y + 6 < coreBoss.y + coreBoss.h) damagePlayer();
-      }
-
-      for (const c of getActiveClovers()) { c.bob += 0.08; if (!c.collected && Math.hypot(player.x + 17 - c.x, player.y + 17 - c.y) < 32) { c.collected = true; prof.clovers++; persistSave(); playSound("clover"); updateHudStats(); } }
-      for (let i = particles.length - 1; i >= 0; i--) { particles[i].x += particles[i].vx; particles[i].y += particles[i].vy; if (--particles[i].life <= 0) particles.splice(i, 1); }
-
-      const targetCamX = (currentLocation === "mountain" && player.y >= -120) ? (player.x + 17 - canvas.width / 2) : 0;
-      cameraX += (targetCamX - cameraX) * 0.12;
-      const targetCamY = (currentLocation === "mountain" && boss && boss.active && !boss.defeated) ? SUMMIT_Y + canvas.height * 0.35 : (currentLocation === "core" ? player.y + canvas.height * 0.25 : Math.min(0, player.y + canvas.height * 0.45));
-      cameraY += (targetCamY - cameraY) * 0.1;
-
-      if ((currentLocation === "mountain" || currentLocation === "space") && player.y - cameraY > 160) respawnBasecamp();
-      if (currentLocation === "core" && player.y > CORE_BOTTOM_Y + 180) respawnBasecamp();
-      document.getElementById("hudTimer").textContent = elapsedTime.toFixed(1) + "s";
-    }
-
-    function drawLedgeBlock(b, theme) {
-      if (b.fragile && b.brokenTimer > 0) return;
-      if (b.isGround) {
-        ctx.fillStyle = theme === "meadow" ? "#15803d" : (theme === "cave" ? "#181d26" : (theme === "core" ? "#450a0a" : "#293241")); ctx.fillRect(b.x, b.y, b.w, b.h);
-        ctx.fillStyle = theme === "meadow" ? "#4ade80" : (theme === "cave" ? "#475569" : (theme === "core" ? "#f97316" : "#64748b")); ctx.fillRect(b.x, b.y, b.w, 8); return;
-      }
-      ctx.fillStyle = "#14181f";
-      if (b.strut === "left" || b.strut === "both") { ctx.beginPath(); ctx.moveTo(b.x, b.y + b.h); ctx.lineTo(b.x + 34, b.y + b.h); ctx.lineTo(b.x, b.y + b.h + 36); ctx.closePath(); ctx.fill(); }
-      if (b.strut === "right" || b.strut === "both") { ctx.beginPath(); ctx.moveTo(b.x + b.w, b.y + b.h); ctx.lineTo(b.x + b.w - 34, b.y + b.h); ctx.lineTo(b.x + b.w, b.y + b.h + 36); ctx.closePath(); ctx.fill(); }
-      ctx.fillStyle = b.ice ? "#0284c7" : (b.fragile ? "#57534e" : (theme === "space" ? "#1e1b4b" : (theme === "core" ? "#450a0a" : "#1e242e")));
-      ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 6); ctx.fill();
-      ctx.strokeStyle = "#0f131a"; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = b.ice ? "#bae6fd" : (b.fragile ? "#a8a29e" : (theme === "space" ? "#a5b4fc" : (theme === "core" ? "#fb923c" : (theme === "meadow" ? "#4ade80" : (theme === "lush" ? "#22c55e" : (theme === "cave" ? "#94a3b8" : "#cbd5e1"))))));
-      ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, 7, 4); ctx.fill();
-      if (b.conveyor) { ctx.fillStyle = "#334155"; const shift = (beltTick * b.conveyor + 24) % 16; for (let tx = b.x + 8• shift; tx < b.x + b.w - 8; tx += 16) ctx.fillRect(tx, b.y + 2, 6, 3); }
+playSound("win"); spawnBurst(wm.x, wm.y, "#facc15", 18); updateHudStats();
+openDialogue(wm.icon, wm.name + " Tamed & Saved!", wm.type === "pegasus" ? "Press G to ride Pegasus for ultra-fast infinite flight!" : "Press G to ride Dire Wolf for blazing speed & 4-DMG attacks!", 0);
+} else openDialogue(wm.icon, "Wild " + wm.name, "Hold Glow Berries 🍒 and press F to tame!", 0);
+return true;
+}
+}
+for (const fp of secretMeadow.farmPlots) {
+if (Math.hypot(player.x + 17 - fp.x, player.y + 34 - fp.y) < 48) {
+if (fp.ready) {
+fp.planted = false; fp.ready = false; fp.growth = 0; fp.tilled = false;
+getProfile().clovers += 4; addItemToBackpack("clover_seeds", 2); persistSave(); updateHudStats(); playSound("win");
+spawnBurst(fp.x, fp.y - 16, "#facc15", 16);
+openDialogue("🌟", "Golden Clover Harvested!", "+4 🍀 Clovers & 2 Golden Clover Seeds!", 0);
+} else if (fp.tilled && !fp.planted) {
+if (countItem("clover_seeds") > 0) { consumeItem("clover_seeds", 1); fp.planted = true; fp.growth = 0; playSound("clover"); spawnBurst(fp.x, fp.y - 8, "#4ade80", 10); }
+else openDialogue("🌱", "Tilled Soil", "Need Golden Clover Seeds 🌱 (buy from the Hermit or open Pasture Chests)!", 0);
+} else if (!fp.tilled) openDialogue("🌾", "Fertile Soil", "Hit this patch with Z to till, then press F to plant Golden Clover Seeds!", 0);
+else openDialogue("🌿", "Growing Crop", "Growth: " + Math.round((fp.growth / 420) * 100) + "%", 0);
+return true;
+}
+}
+if (Math.hypot(player.x + 17 - secretMeadow.shrineX, player.y + 34 - 0) < 62) {
+const p = getProfile();
+if (companions.length === 0) openDialogue("⛩️", "Evolution Shrine", "Tame at least one pet first, then offer 15 🍀 here to awaken their Apex Mythic forms!", 0);
+else if (companions.every((c) => c.evolved)) openDialogue("⛩️", "Apex Squad", "Your pets are already in Apex Mythic Form!", 0);
+else if (p.clovers >= 15) {
+p.clovers -= 15; const evo = { calf: "🐃", eagle: "🐉", goat: "🐏", pegasus: "🌟", wolf: "🔥" };
+companions.forEach((c) => { c.evolved = true; c.icon = evo[c.type] || "🐉"; });
+syncPetsToProfile(); updateHudStats(); playSound("win"); spawnBurst(secretMeadow.shrineX, -30, "#facc15", 26);
+openDialogue("⛩️", "APEX EVOLUTION!", "Your pets evolved into Apex Mythic Forms (5 DMG & boosted speed/flight)!", 0);
+} else openDialogue("⛩️", "Evolution Shrine", "Offer 15 🍀 Clovers to evolve your entire pet squad!", 0);
+return true;
+}
+if (Math.hypot(player.x + 17 - secretMeadow.forgeX, player.y + 34 - 0) < 62) {
+const p = getProfile();
+if (countItem("star_sapphire") >= 1 && p.clovers >= 10) {
+consumeItem("star_sapphire", 1); p.clovers -= 10;
+const rewardId = (countItem("sunfire_sword") > 0 && countItem("stormcaller_bow") === 0) ? "stormcaller_bow" : "sunfire_sword";
+addItemToBackpack(rewardId, 1);
+if (!p.hotbar.includes(rewardId)) { const emp = p.hotbar.indexOf(null); if (emp !== -1) p.hotbar[emp] = rewardId; }
+persistSave(); playSound("win"); spawnBurst(secretMeadow.forgeX, -24, "#fb923c", 22);
+openDialogue(ITEMS[rewardId].icon, "Mythic Weapon Forged!", "Forged " + ITEMS[rewardId].name + "!", 0);
+} else openDialogue("⚒️", "Mythic Pasture Forge", "Bring 1 Star-Sapphire 💠 (from Sky-Canopy Islands above) + 10 🍀 Clovers!", 0);
+return true;
+}
+if (Math.hypot(player.x + 17 - secretMeadow.wellX, player.y + 34 - 0) < 62) {
+const p = getProfile();
+if (p.clovers >= 5) {
+p.clovers -= 5; const roll = Math.floor(Math.random() * 3);
+if (roll === 0 && p.maxHearts < 6) { p.maxHearts++; player.hp = getEffectiveMaxHearts(); openDialogue("⛲", "Wishing Well Blessing", "+1 Permanent Max Heart!", 0); }
+else if (roll === 1) { p.clovers += 15; openDialogue("⛲", "Golden Jackpot!", "+15 Golden Clovers!", 0); }
+else { addItemToBackpack("diamond", 2); addItemToBackpack("clover_seeds", 2); openDialogue("⛲", "Treasure Blessing!", "Received 2 Diamonds 💎 & 2 Clover Seeds 🌱!", 0); }
+persistSave(); updateHudStats(); playSound("win");
+} else openDialogue("⛲", "Ancient Wishing Well", "Toss 5 🍀 Clovers for a random mythic blessing!", 0);
+return true;
+}
+if (Math.hypot(player.x + 17 - secretMeadow.hermitX, player.y + 34 - 0) < 62) {
+const p = getProfile();
+if (p.clovers >= 4) {
+p.clovers -= 4; addItemToBackpack("clover_seeds", 2); addItemToBackpack("glow_berries", 2); persistSave(); playSound("clover");
+openDialogue("🧙‍♂️", "Pasture Hermit", "Traded 4 🍀 for 2 Golden Clover Seeds 🌱 & 2 Glow Berries 🍒!", 0);
+} else openDialogue("🧙‍♂️", "Pasture Hermit", "Trade 4 🍀 Clovers here for Golden Clover Seeds & Glow Berries!", 0);
+return true;
+}
+for (const ch of secretMeadow.chests) if (Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 58) { tryOpenChest(ch); return true; }
+return false;
+}
+if (currentLocation === "cave" && activeCave) {
+if (Math.hypot(player.x + 17 - activeCave.exitX, player.y + 17 - 0) < 62) {
+currentLocation = "mountain"; activeCave = null; player.x = savedMountainPos.x; player.y = savedMountainPos.y; player.vx = 0; player.vy = 0;
+projectiles = new Array(); enemyShots = new Array(); document.getElementById("hudZoneBadge").textContent = "🏔️ Ridge"; playSound("cave"); updateAmbientVolume(); return true;
+}
+if (activeCave.berries) {
+for (const br of activeCave.berries) {
+if (!br.harvested && Math.hypot(player.x + 17 - br.x, player.y + 17 - br.y) < 52) {
+br.harvested = true; addItemToBackpack("glow_berries", 2); const p = getProfile();
+if (!p.hotbar.includes("glow_berries")) { const emp = p.hotbar.indexOf(null); if (emp !== -1) p.hotbar[emp] = "glow_berries"; }
+persistSave(); playSound("clover"); spawnBurst(br.x, br.y, "#f43f5e", 10); return true;
+}
+}
+}
+for (const npc of activeCave.npcs) {
+if (Math.hypot(player.x + 17 - npc.x, player.y + 17 - npc.y) < 65) {
+if (npc.isFrozenShop) openMerchantShop(true);
+else { const gift = npc.gifted ? 0 : (npc.gift || 0); npc.gifted = true; openDialogue(npc.icon, npc.name, npc.lines.join(" "), gift); }
+return true;
+}
+}
+for (const ch of activeCave.chests) if (Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 58) { tryOpenChest(ch); return true; }
+return false;
+}
+for (const cp of cavePortals) {
+if (Math.hypot(player.x + 17 - cp.x, player.y + 17 - cp.y) < 62) {
+if (cp.sealed) { openDialogue("🪨", "Blocked Cavern Fissure", "A heavy boulder blocks this cave mouth—smash it open with a Pickaxe [Z]!", 0); return true; }
+savedMountainPos = { x: player.x, y: player.y }; currentLocation = "cave"; activeCave = cp.caveData;
+player.x = activeCave.exitX + 35; player.y = -34; player.vx = 0; player.vy = 0; cameraX = 0; cameraY = 0; projectiles = new Array(); enemyShots = new Array();
+const zl = { frozen_merchant: "❄️ Ice Cavern", mini_boss: "👹 Warden Cave", frozen_village: "🏘️ Frozen Village", hot_springs: "♨️ Hot Springs", lush_cave: "🌿 Lush Cave", forked_paths: "🕯️ Deep Tunnels" };
+document.getElementById("hudZoneBadge").textContent = zl[activeCave.type] || "🕯️ Cavern";
+playSound("cave"); updateAmbientVolume(); return true;
+}
+}
+for (const cl of climbers) if (Math.hypot(player.x + 17 - cl.x, player.y + 17 - cl.y) < 68) { const g = cl.gifted ? 0 : cl.gift; cl.gifted = true; openDialogue(cl.icon, cl.name, cl.lines.join(" "), g); return true; }
+for (const npc of npcs) if (Math.hypot(player.x + 17 - npc.x, player.y + 17 - npc.y) < 65) { openMerchantShop(false); return true; }
+for (const ch of chests) if (Math.hypot(player.x + 17 - ch.x, player.y + 17 - ch.y) < 58) { tryOpenChest(ch); return true; }
+return false;
+}
+function tryOpenChest(ch) {
+if (ch.lockedByBoss && activeCave && activeCave.miniBoss && !activeCave.miniBoss.defeated) { openDialogue("🔒", "Sealed Vault", "Defeat the Cave Warden to unseal this chest!", 0); return; }
+openChestModal(ch);
+}
+function damageEnemy(en, dmg, knockVx) {
+en.hp -= dmg; en.hitFlash = 10; en.x += knockVx; spawnBurst(en.x + 15, en.y + 15, "#f87171", 9);
+if (en.hp <= 0) { en.alive = false; getProfile().clovers += 2; persistSave(); playSound("hurt"); spawnBurst(en.x + 15, en.y + 15, "#cbd5e1", 12); updateHudStats(); }
+}
+function damageMiniBoss(mb, dmg) {
+if (mb.hitFlash > 0) return;
+mb.hp -= dmg; mb.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 7; spawnBurst(mb.x + 28, mb.y + 28, "#f87171", 14);
+if (mb.hp <= 0) {
+mb.defeated = true; getProfile().clovers += 8; awardTrophy("warden", "🪓", "Warden's Cleaver");
+persistSave(); playSound("win"); updateAmbientVolume("normal"); spawnBurst(mb.x + 28, mb.y + 28, "#e2e8f0", 24); updateHudStats();
+}
+}
+function damageBoss(dmg, fromNetwork) {
+if (boss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "mountain", dmg });
+boss.hp -= dmg; boss.hitFlash = 14; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 8; spawnBurst(boss.x + 32, boss.y + 32, "#e2e8f0", 14);
+if (boss.hp <= 0) {
+boss.defeated = true; const prof = getProfile(); prof.clovers += 20; addItemToBackpack("space_rocket", 1);
+awardTrophy(boss.worldId, boss.emoji, boss.name + " Trophy");
+if (!prof.hotbar.includes("space_rocket")) { const emp = prof.hotbar.indexOf(null); if (emp !== -1) prof.hotbar[emp] = "space_rocket"; }
+persistSave(); playSound("win"); updateAmbientVolume("normal");
+openDialogue("🚀", "Space Rocket Acquired!", "The Summit Guardian dropped a reusable Space Rocket 🚀 & a Boss Trophy for your Cabin!", 0);
+}
+}
+function damageCoreBoss(dmg, fromNetwork) {
+if (coreBoss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "core", dmg });
+coreBoss.hp -= dmg; coreBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 10; spawnBurst(coreBoss.x + 36, coreBoss.y + 36, "#fb923c", 18);
+if (coreBoss.hp <= 0) {
+coreBoss.defeated = true; const prof = getProfile(); prof.clovers += 30; addItemToBackpack("magma_core", 3);
+awardTrophy("core_dragon", "🐉", "Core Dragon Fang");
+persistSave(); playSound("win"); updateAmbientVolume("normal"); updateHudStats();
+openDialogue("🐉", "Core Dragon Defeated!", "Claimed 30 🍀 Clovers, 3 Magma Cores 🌋, and the Core Dragon Fang trophy!", 0);
+}
+}
+function damageSpaceBoss(dmg, fromNetwork) {
+if (spaceBoss.hitFlash > 0) return;
+if (!fromNetwork && mpConn && mpConn.open) mpConn.send({ type: "boss_dmg", target: "space", dmg });
+spaceBoss.hp -= dmg; spaceBoss.hitFlash = 12; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 10; spawnBurst(spaceBoss.x + 36, spaceBoss.y + 36, "#fbbf24", 18);
+if (spaceBoss.hp <= 0) {
+spaceBoss.defeated = true; won = true; const prof = getProfile(); prof.clovers += 40;
+awardTrophy("cosmic_emperor", "👑", "Cosmic Emperor Crown");
+if (!prof.bestTime || elapsedTime < prof.bestTime) { prof.bestTime = elapsedTime; prof.bestGhost = currentGhost; }
+persistSave(); playSound("win"); updateAmbientVolume("victory");
+document.getElementById("vicTime").textContent = elapsedTime.toFixed(1) + "s";
+document.getElementById("vicBest").textContent = prof.bestTime.toFixed(1) + "s";
+document.getElementById("victoryScreen").classList.remove("hidden");
+}
+}
+function damagePlayer() {
+if (player.invuln > 0 || player.dashTimer > 0) return;
+player.hp--; player.invuln = 65; player.vy = -7; playSound("hurt"); if (saveData.settings.shake) shakeTimer = 12;
+spawnBurst(player.x + 17, player.y + 17, "#ef4444", 12); updateHudStats();
+if (player.hp <= 0) respawnBasecamp();
+}
+function respawnBasecamp() {
+currentLocation = activeCamp.loc || "mountain"; activeCave = null;
+document.getElementById("hudZoneBadge").textContent = currentLocation === "space" ? "🪐 Outer Space" : currentLocation === "core" ? "🌋 Molten Core" : "🏔️ Foothills";
+player.x = activeCamp.x - 17; player.y = activeCamp.y - 34; player.vx = 0; player.vy = 0;
+player.hp = getEffectiveMaxHearts(); player.jetpackFuel = 100; player.invuln = 60;
+cameraX = 0; cameraY = Math.min(0, player.y + canvas.height * 0.45);
+if (boss && !boss.defeated) { boss.active = false; boss.hp = boss.maxHp; boss.x = canvas.width / 2 - 32; boss.state = "idle"; }
+enemyShots = new Array(); updateHudStats(); updateAmbientVolume();
+}
+function updateHudStats() {
+const p = getProfile(); let heartsStr = "";
+for (let i = 0; i < player.hp; i++) heartsStr += "❤️";
+for (let i = player.hp; i < getEffectiveMaxHearts(); i++) heartsStr += "🖤";
+document.getElementById("hudHearts").textContent = heartsStr;
+document.getElementById("hudClovers").textContent = p.clovers;
+document.getElementById("hudTimeBadge").textContent = TIME_PHASES[timePhase].label;
+const petBadge = document.getElementById("hudPetBadge"), mount = getMountedPet();
+if (companions.length > 0) {
+petBadge.classList.remove("hidden");
+petBadge.textContent = mount ? ("Riding " + mount.icon + " [G]") : (companions.map((c) => c.icon).join("") + " [G to Ride]");
+} else petBadge.classList.add("hidden");
+const hasJetpack = p.equipped.boots === "milk_jetpack";
+document.getElementById("hudJetpackBadge").classList.toggle("hidden", !hasJetpack);
+if (hasJetpack && player) document.getElementById("hudFuel").textContent = Math.round(player.jetpackFuel) + "%";
+}
+function update() {
+if (screenState !== "playing" || activeDialogue) return;
+const prof = getProfile(), world = WORLDS.find((w) => w.id === prof.selectedWorld) || WORLDS[0];
+const activeGrav = currentLocation === "space" ? 0.24 : world.grav, mount = getMountedPet();
+beltTick = (beltTick + 1) % 24;
+if (localEmote && --localEmote.timer <= 0) localEmote = null;
+if (remotePlayer && remotePlayer.emote && --remotePlayer.emote.timer <= 0) remotePlayer.emote = null;
+if (mpConn && mpConn.open && ++mpSyncTick % 2 === 0) {
+mpConn.send({
+type: "state",
+name: prof.name,
+x: Math.round(player.x),
+y: Math.round(player.y),
+facing: player.facing,
+loc: currentLocation,
+meleeTimer: player.meleeTimer,
+emote: localEmote
+});
+}
+if (++timeTick >= 2700) {
+timeTick = 0;
+timePhase = (timePhase + 1) % TIME_PHASES.length;
+updateHudStats();
+}
+if (currentLocation === "mountain" && player.y < -1800) {
+if (++windTimer % 420 === 0) windForce = (Math.random() > 0.5 ? 1 : -1) * 1.45;
+if (windTimer % 420 > 180) windForce = 0;
+} else windForce = 0;
+if (!won) {
+elapsedTime = (performance.now() - startTime) / 1000;
+if (currentLocation === "mountain" && currentGhost.length < 9000 && Math.floor(elapsedTime * 30) > currentGhost.length) currentGhost.push({ x: Math.round(player.x), y: Math.round(player.y), facing: player.facing });
+ghostIdx = Math.floor(elapsedTime * 30);
+}
+if (shakeTimer > 0) shakeTimer--;
+if (player.invuln > 0) player.invuln--;
+if (player.dashCD > 0) player.dashCD--;
+if (player.meleeTimer > 0) player.meleeTimer--;
+if (player.meleeCD > 0) player.meleeCD--;
+if (player.rangedCD > 0) player.rangedCD--;
+let move = 0;
+if (keys["arrowleft"]) { move -= 1; player.facing = -1; }
+if (keys["arrowright"]) { move += 1; player.facing = 1; }
+const hasJetpack = prof.equipped.boots === "milk_jetpack", holdingThrust = keys[" "] || keys["w"] || keys["arrowup"];
+const mountSpeedBonus = mount ? (mount.type === "wolf" || mount.evolved ? 3.2 : 1.8) : 0;
+player.jetpacking = false;
+let onIce = false;
+for (const b of getActiveLedges()) {
+if (b.ice && Math.abs((player.y + player.h) - b.y) < 6 && player.x + player.w > b.x && player.x < b.x + b.w) { onIce = true; break; }
+}
+const friction = onIce ? 0.96 : 0.8;
+if (player.dashTimer > 0) { player.dashTimer--; player.vx = player.facing * 14; player.vy = 0; }
+else if (mount && (mount.type === "eagle" || mount.type === "pegasus") && holdingThrust) {
+player.grounded = false;
+const flyMax = mount.type === "pegasus" || mount.evolved ? -9.2 : -8.2;
+player.vy = Math.max(flyMax, player.vy - 0.98);
+player.vx = move !== 0 ? player.vx + (move * (player.speed + mountSpeedBonus + 1.0) - player.vx) * 0.25 : player.vx * friction;
+spawnBurst(player.x + 17, player.y + 30, mount.type === "pegasus" ? "#facc15" : "#cbd5e1", 1);
+} else if (hasJetpack && !player.grounded && holdingThrust && player.jetpackFuel > 0) {
+player.jetpacking = true; player.jetpackFuel = Math.max(0, player.jetpackFuel - 1.1);
+player.vy = Math.max(-7.5, player.vy - 0.88);
+player.vx = move !== 0 ? player.vx + (move * (player.speed + 1.2) - player.vx) * 0.25 : player.vx * friction;
+spawnBurst(player.x + 17, player.y + 34, "#ffffff", 1);
+if (++jetSoundTick % 7 === 0) playSound("jetpack");
+updateHudStats();
+} else {
+player.vx = move !== 0 ? player.vx + (move * (player.speed + mountSpeedBonus) - player.vx) * (onIce ? 0.08 : 0.25) : player.vx * friction;
+player.vy += activeGrav;
+}
+if (hasJetpack && player.grounded && player.jetpackFuel < 100) { player.jetpackFuel = Math.min(100, player.jetpackFuel + 2.5); updateHudStats(); }
+player.x += player.vx + windForce;
+if (currentLocation === "mountain" && player.y <= STRATOSPHERE_Y) { enterSpaceDimension(); return; }
+if (currentLocation === "cabin_interior") {
+const cx = canvas.width / 2;
+if (player.x < cx - 245) player.x = cx - 245;
+if (player.x + player.w > cx + 245) player.x = cx + 245 - player.w;
+} else if (currentLocation === "cave" && activeCave) {
+if (player.x < activeCave.leftX + 8) player.x = activeCave.leftX + 8;
+if (activeCave.secretWall && activeCave.secretWall.broken && player.x + player.w > activeCave.rightX - 14) {
+secretMeadow = createSecretMeadow(activeCave.parentPos || savedMountainPos);
+currentLocation = "secret_meadow"; activeCave = null;
+player.x = secretMeadow.exitX + 40; player.y = -34; player.vx = 0; player.vy = 0;
+document.getElementById("hudZoneBadge").textContent = "🌿 Pasture";
+playSound("win"); updateAmbientVolume("happy"); return;
+} else if (player.x + player.w > activeCave.rightX - 8) player.x = activeCave.rightX - 8 - player.w;
+} else if (currentLocation === "secret_meadow" && secretMeadow) {
+if (player.x < secretMeadow.leftX + 8) player.x = secretMeadow.leftX + 8;
+if (player.x + player.w > secretMeadow.rightX - 8) player.x = secretMeadow.rightX - 8 - player.w;
+} else if (currentLocation === "mountain" && player.y >= -60) {
+if (player.x < FOOTHILLS_MIN_X) player.x = FOOTHILLS_MIN_X;
+if (player.x + player.w > FOOTHILLS_MAX_X) player.x = FOOTHILLS_MAX_X - player.w;
+const cx = canvas.width / 2;
+if (player.x < cx - 420) document.getElementById("hudZoneBadge").textContent = "🌾 Clover Pasture";
+else if (player.x > cx + 420) document.getElementById("hudZoneBadge").textContent = "🌲 Timberline Quarry";
+else document.getElementById("hudZoneBadge").textContent = "🏔️ Foothills";
+} else {
+if (player.x < 10) player.x = 10;
+if (player.x + player.w > canvas.width - 40) player.x = canvas.width - 40 - player.w;
+}
+const prevBottom = player.y + player.h;
+player.y += player.vy; player.grounded = false;
+for (const b of getActiveLedges()) {
+if (b.fragile && b.brokenTimer > 0) {
+b.brokenTimer++;
+if (b.brokenTimer > 180) b.brokenTimer = 0;
+continue;
+}
+if (player.vy >= 0 && player.x + player.w - 6 > b.x && player.x + 6 < b.x + b.w && prevBottom <= b.y + 12 && player.y + player.h >= b.y) {
+player.y = b.y - player.h; player.vy = 0; player.grounded = true;
+player.jumps = (mount && (mount.type === "goat" || mount.evolved)) ? 3 : 2;
+if (b.conveyor) player.x += b.conveyor * 2.2;
+if (b.fragile) {
+b.stepTimer = (b.stepTimer || 0) + 1;
+if (b.stepTimer > 65) { b.brokenTimer = 1; b.stepTimer = 0; spawnBurst(b.x + b.w / 2, b.y + 10, "#94a3b8", 12); }
+}
+break;
+}
+}
+for (let i = 0; i < companions.length; i++) {
+const pet = companions[i]; pet.facing = player.facing;
+if (i === mountedPetIdx) { pet.x = player.x; pet.y = player.y + 8; }
+else { pet.x += (player.x - player.facing * ((i + 1) * 34) - pet.x) * 0.14; pet.y += (player.y - pet.y) * 0.16; }
+if (pet.atkCD > 0) pet.atkCD--;
+else {
+for (const en of getActiveEnemies()) {
+if (en.alive && Math.hypot(pet.x - en.x, pet.y - en.y) < 85) {
+pet.atkCD = 44; damageEnemy(en, pet.evolved ? 5 : (pet.type === "wolf" ? 4 : 2), pet.facing * 6); break;
+}
+}
+}
+}
+if (currentLocation === "cave" && activeCave && activeCave.springs) {
+for (const sp of activeCave.springs) {
+if (player.x + 17 > sp.x && player.x + 17 < sp.x + sp.w && player.y + 34 >= sp.y) {
+healTick++; if (healTick % 12 === 0) spawnBurst(player.x + 17, player.y + 28, "#7dd3fc", 2);
+if (healTick >= 90 && player.hp < getEffectiveMaxHearts()) { healTick = 0; player.hp++; playSound("clover"); updateHudStats(); }
+}
+}
+}
+if (currentLocation === "secret_meadow" && secretMeadow) {
+for (const cw of secretMeadow.cows) { cw.x += cw.vx; if (cw.x < cw.minX || cw.x > cw.maxX) { cw.vx *= -1; cw.facing = Math.sign(cw.vx); } }
+for (const wm of secretMeadow.wildMounts) { if (!wm.tamed) { wm.x += wm.vx; if (wm.x < wm.minX || wm.x > wm.maxX) { wm.vx *= -1; wm.facing = Math.sign(wm.vx); } } }
+for (const fp of secretMeadow.farmPlots) {
+if (fp.planted && !fp.ready) { fp.growth++; if (fp.growth >= 420) { fp.ready = true; spawnBurst(fp.x, fp.y - 16, "#facc15", 10); } }
+}
+for (const m of secretMeadow.mushrooms) {
+if (Math.hypot(player.x + 17 - m.x, player.y + 34 - m.y) < 34 && player.vy >= -2) {
+player.vy = -17.2; player.jumps = 2; playSound("steam"); spawnBurst(m.x, m.y - 10, "#f87171", 12);
+}
+}
+for (const gc of secretMeadow.goldenClovers) {
+gc.bob += 0.09;
+if (!gc.collected && Math.hypot(player.x + 17 - gc.x, player.y + 17 - gc.y) < 34) {
+gc.collected = true; prof.clovers += 4; persistSave(); playSound("win"); spawnBurst(gc.x, gc.y, "#facc15", 14); updateHudStats();
+}
+}
+}
+if (currentLocation === "mountain") {
+for (const fh of foothillHerds) { fh.x += fh.vx; if (fh.x < fh.minX || fh.x > fh.maxX) { fh.vx *= -1; fh.facing = Math.sign(fh.vx); } }
+for (const fc of foothillClovers) { fc.bob += 0.08; if (!fc.collected && Math.hypot(player.x + 17 - fc.x, player.y + 17 - fc.y) < 32) { fc.collected = true; prof.clovers++; persistSave(); playSound("clover"); updateHudStats(); } }
+if (timePhase === 3) {
+for (const mc of moonbloomClovers) { mc.bob += 0.09; if (!mc.collected && Math.hypot(player.x + 17 - mc.x, player.y + 17 - mc.y) < 34) { mc.collected = true; prof.clovers += 5; persistSave(); playSound("win"); spawnBurst(mc.x, mc.y, "#a5b4fc", 16); updateHudStats(); } }
+}
+for (const wa of wildAnimals) if (!wa.tamed) { wa.x += wa.vx; if (wa.x < wa.minX || wa.x > wa.maxX) { wa.vx *= -1; wa.facing = Math.sign(wa.vx); } }
+for (const sv of steamVents) if (Math.hypot(player.x + 17 - sv.x, player.y + 17 - sv.y) < 34 && player.vy > -14) { player.vy = -17.5; player.jumps = 2; playSound("steam"); spawnBurst(sv.x, sv.y, "#cbd5e1", 12); }
+for (const lz of lasers) { lz.timer = (lz.timer + 1) % 160; if (lz.timer < 70 && Math.abs(player.x + 17 - lz.x) < 16 && player.y + player.h > lz.y && player.y < lz.y + lz.len) damagePlayer(); }
+for (const npc of npcs) if (Math.hypot(player.x + 17 - npc.x, player.y + 17 - npc.y) < 58 && activeCamp.meters !== npc.meters) { activeCamp = { x: npc.x - 40, y: npc.y, meters: npc.meters, loc: "mountain" }; player.hp = getEffectiveMaxHearts(); updateHudStats(); playSound("clover"); }
+for (const cl of [...climbers, ...rivalClimbers]) {
+cl.vy += world.grav; const prevClBot = cl.y + 34; cl.y += cl.vy; let clG = false;
+for (const b of rockLedges) if (cl.vy >= 0 && cl.x + 28 > b.x && cl.x + 6 < b.x + b.w && prevClBot <= b.y + 12 && cl.y + 34 >= b.y) { cl.y = b.y - 34; cl.vy = 0; clG = true; break; }
+if (clG && --cl.jumpCD <= 0 && cl.y > SUMMIT_Y + 300) {
+const h = rockLedges.find((b) => !b.isGround && b.y < cl.y - 30 && b.y > cl.y - 140);
+if (h) { const tx = h.x + h.w * 0.5 - 17; cl.facing = tx > cl.x ? 1 : -1; cl.x += (tx - cl.x) * 0.28; cl.vy = -12.4; }
+cl.jumpCD = 85 + Math.floor(Math.random() * 45);
+}
+}
+}
+if (currentLocation === "space") {
+for (const sc of spaceCamps) if (Math.hypot(player.x + 17 - sc.x, player.y + 34 - sc.y) < 52 && activeCamp.id !== sc.id) { activeCamp = { x: sc.x, y: sc.y, meters: Math.round(-sc.y / 10), loc: "space", id: sc.id }; player.hp = getEffectiveMaxHearts(); player.jetpackFuel = 100; updateHudStats(); playSound("clover"); }
+}
+if (currentLocation === "core") {
+for (const cc of coreCamps) if (Math.hypot(player.x + 17 - cc.x, player.y + 34 - cc.y) < 52 && activeCamp.id !== cc.id) { activeCamp = { x: cc.x, y: cc.y, meters: 0, loc: "core", id: cc.id }; player.hp = getEffectiveMaxHearts(); updateHudStats(); playSound("clover"); }
+}
+for (let i = projectiles.length - 1; i >= 0; i--) {
+const pr = projectiles[i]; pr.x += pr.vx; pr.y += (pr.vy || 0); pr.life--; let hit = false;
+for (const en of getActiveEnemies()) if (en.alive && pr.x > en.x && pr.x < en.x + en.w && pr.y > en.y && pr.y < en.y + en.h) { damageEnemy(en, pr.dmg, Math.sign(pr.vx) * 5); if (!pr.piercing) { hit = true; break; } }
+if (!hit && currentLocation === "cave" && activeCave && activeCave.miniBoss && !activeCave.miniBoss.defeated) { const mb = activeCave.miniBoss; if (pr.x > mb.x && pr.x < mb.x + mb.w && pr.y > mb.y && pr.y < mb.y + mb.h) { damageMiniBoss(mb, pr.dmg); if (!pr.piercing) hit = true; } }
+if (!hit && currentLocation === "mountain" && boss && boss.active && !boss.defeated && pr.x > boss.x && pr.x < boss.x + boss.w && pr.y > boss.y && pr.y < boss.y + boss.h) { damageBoss(pr.dmg); if (!pr.piercing) hit = true; }
+if (!hit && currentLocation === "space" && spaceBoss && !spaceBoss.defeated && pr.x > spaceBoss.x && pr.x < spaceBoss.x + spaceBoss.w && pr.y > spaceBoss.y && pr.y < spaceBoss.y + spaceBoss.h) { damageSpaceBoss(pr.dmg); if (!pr.piercing) hit = true; }
+if (!hit && currentLocation === "core" && coreBoss && !coreBoss.defeated && pr.x > coreBoss.x && pr.x < coreBoss.x + coreBoss.w && pr.y > coreBoss.y && pr.y < coreBoss.y + coreBoss.h) { damageCoreBoss(pr.dmg); if (!pr.piercing) hit = true; }
+if (hit || pr.life <= 0) projectiles.splice(i, 1);
+}
+for (let i = enemyShots.length - 1; i >= 0; i--) {
+const es = enemyShots[i]; es.x += es.vx; es.y += es.vy; es.life--;
+if (Math.hypot(player.x + 17 - es.x, player.y + 17 - es.y) < 20) { damagePlayer(); enemyShots.splice(i, 1); continue; }
+if (es.life <= 0) enemyShots.splice(i, 1);
+}
+for (const en of getActiveEnemies()) {
+if (!en.alive) continue;
+if (en.hitFlash > 0) en.hitFlash--;
+en.x += en.vx; if (en.x < en.minX || en.x > en.maxX) en.vx *= -1;
+if (en.ranged && Math.abs(player.y - en.y) < 160 && --en.shootCD <= 0) { en.shootCD = 130; enemyShots.push({ x: en.x + 15, y: en.y + 15, vx: (player.x < en.x ? -1 : 1) * 5.2, vy: 0, life: 95 }); }
+if (player.x + 28 > en.x && player.x + 6 < en.x + en.w && player.y + 28 > en.y && player.y + 6 < en.y + en.h) damagePlayer();
+}
+if (currentLocation === "cave" && activeCave && activeCave.miniBoss && !activeCave.miniBoss.defeated) {
+const mb = activeCave.miniBoss; if (mb.hitFlash > 0) mb.hitFlash--; mb.x += mb.vx;
+if (mb.x <= mb.leftWall || mb.x + mb.w >= mb.rightWall) { mb.vx *= -1; mb.facing = Math.sign(mb.vx); }
+if (--mb.shootCD <= 0) { mb.shootCD = 85; enemyShots.push({ x: mb.x + 28, y: mb.y + 32, vx: (player.x < mb.x ? -1 : 1) * 6.0, vy: 0, life: 95 }); }
+if (player.x + 28 > mb.x && player.x + 6 < mb.x + mb.w && player.y + 30 > mb.y && player.y + 6 < mb.y + mb.h) damagePlayer();
+}
+if (currentLocation === "mountain" && boss && !boss.defeated) {
+if (!boss.active && player.y <= SUMMIT_Y + 40 && player.y >= SUMMIT_Y - 120) { boss.active = true; updateAmbientVolume("boss"); }
+if (boss.active) {
+if (boss.hitFlash > 0) boss.hitFlash--; boss.timer--;
+if (boss.state === "idle") {
+boss.facing = player.x < boss.x ? -1 : 1;
+if (boss.timer <= 0) {
+boss.state = "charge"; boss.vx = boss.facing * (boss.worldId === "spacemilk" ? 8.5 : 7.0); boss.timer = 75;
+if (boss.worldId === "cheddar" || boss.worldId === "spacemilk") enemyShots.push({ x: boss.x + 32, y: boss.y + 42, vx: boss.facing * 6.5, vy: 0, life: 90 });
+}
+} else if (boss.state === "charge") { boss.x += boss.vx; if (boss.x <= boss.leftWall || boss.x + boss.w >= boss.rightWall) { boss.state = "idle"; boss.timer = 50; } }
+if (player.x + 28 > boss.x && player.x + 6 < boss.x + boss.w && player.y + 30 > boss.y && player.y + 6 < boss.y + boss.h) damagePlayer();
+}
+}
+if (currentLocation === "space" && spaceBoss && !spaceBoss.defeated) {
+if (spaceBoss.hitFlash > 0) spaceBoss.hitFlash--; spaceBoss.x += spaceBoss.vx;
+if (spaceBoss.x <= spaceBoss.leftWall || spaceBoss.x + spaceBoss.w >= spaceBoss.rightWall) { spaceBoss.vx *= -1; spaceBoss.facing = Math.sign(spaceBoss.vx); }
+if (player.y <= SPACE_TOP_Y + 140 && --spaceBoss.shootCD <= 0) { spaceBoss.shootCD = 60; enemyShots.push({ x: spaceBoss.x + 36, y: spaceBoss.y + 38, vx: (player.x < spaceBoss.x ? -1 : 1) * 6.8, vy: 0, life: 95 }); }
+if (player.x + 28 > spaceBoss.x && player.x + 6 < spaceBoss.x + spaceBoss.w && player.y + 30 > spaceBoss.y && player.y + 6 < spaceBoss.y + spaceBoss.h) damagePlayer();
+}
+if (currentLocation === "core" && coreBoss && !coreBoss.defeated) {
+if (coreBoss.hitFlash > 0) coreBoss.hitFlash--; coreBoss.x += coreBoss.vx;
+if (coreBoss.x <= coreBoss.leftWall || coreBoss.x + coreBoss.w >= coreBoss.rightWall) { coreBoss.vx *= -1; coreBoss.facing = Math.sign(coreBoss.vx); }
+if (player.y >= CORE_BOTTOM_Y - 180 && --coreBoss.shootCD <= 0) { coreBoss.shootCD = 62; enemyShots.push({ x: coreBoss.x + 36, y: coreBoss.y + 38, vx: (player.x < coreBoss.x ? -1 : 1) * 6.5, vy: 0, life: 95 }); }
+if (player.x + 28 > coreBoss.x && player.x + 6 < coreBoss.x + coreBoss.w && player.y + 30 > coreBoss.y && player.y + 6 < coreBoss.y + coreBoss.h) damagePlayer();
+}
+for (const c of getActiveClovers()) { c.bob += 0.08; if (!c.collected && Math.hypot(player.x + 17 - c.x, player.y + 17 - c.y) < 32) { c.collected = true; prof.clovers++; persistSave(); playSound("clover"); updateHudStats(); } }
+for (let i = particles.length - 1; i >= 0; i--) { particles[i].x += particles[i].vx; particles[i].y += particles[i].vy; if (--particles[i].life <= 0) particles.splice(i, 1); }
+const targetCamX = (currentLocation === "mountain" && player.y >= -120) ? (player.x + 17 - canvas.width / 2) : 0;
+cameraX += (targetCamX - cameraX) * 0.12;
+const targetCamY = (currentLocation === "mountain" && boss && boss.active && !boss.defeated) ? SUMMIT_Y + canvas.height * 0.35 : (currentLocation === "core" ? player.y + canvas.height * 0.25 : Math.min(0, player.y + canvas.height * 0.45));
+cameraY += (targetCamY - cameraY) * 0.1;
+if ((currentLocation === "mountain" || currentLocation === "space") && player.y - cameraY > 160) respawnBasecamp();
+if (currentLocation === "core" && player.y > CORE_BOTTOM_Y + 180) respawnBasecamp();
+document.getElementById("hudTimer").textContent = elapsedTime.toFixed(1) + "s";
+}
+function drawLedgeBlock(b, theme) {
+if (b.fragile && b.brokenTimer > 0) return;
+if (b.isGround) {
+ctx.fillStyle = theme === "meadow" ? "#15803d" : (theme === "cave" ? "#181d26" : (theme === "core" ? "#450a0a" : "#293241")); ctx.fillRect(b.x, b.y, b.w, b.h);
+ctx.fillStyle = theme === "meadow" ? "#4ade80" : (theme === "cave" ? "#475569" : (theme === "core" ? "#f97316" : "#64748b")); ctx.fillRect(b.x, b.y, b.w, 8); return;
+}
+ctx.fillStyle = "#14181f";
+if (b.strut === "left" || b.strut === "both") { ctx.beginPath(); ctx.moveTo(b.x, b.y + b.h); ctx.lineTo(b.x + 34, b.y + b.h); ctx.lineTo(b.x, b.y + b.h + 36); ctx.closePath(); ctx.fill(); }
+if (b.strut === "right" || b.strut === "both") { ctx.beginPath(); ctx.moveTo(b.x + b.w, b.y + b.h); ctx.lineTo(b.x + b.w - 34, b.y + b.h); ctx.lineTo(b.x + b.w, b.y + b.h + 36); ctx.closePath(); ctx.fill(); }
+ctx.fillStyle = b.ice ? "#0284c7" : (b.fragile ? "#57534e" : (theme === "space" ? "#1e1b4b" : (theme === "core" ? "#450a0a" : "#1e242e")));
+ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 6); ctx.fill();
+ctx.strokeStyle = "#0f131a"; ctx.lineWidth = 2; ctx.stroke();
+ctx.fillStyle = b.ice ? "#bae6fd" : (b.fragile ? "#a8a29e" : (theme === "space" ? "#a5b4fc" : (theme === "core" ? "#fb923c" : (theme === "meadow" ? "#4ade80" : (theme === "lush" ? "#22c55e" : (theme === "cave" ? "#94a3b8" : "#cbd5e1"))))));
+ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, 7, 4); ctx.fill();
+if (b.conveyor) { ctx.fillStyle = "#334155"; const shift = (beltTick * b.conveyor + 24) % 16; for (let tx = b.x + 8 + shift; tx < b.x + b.w - 8; tx += 16) ctx.fillRect(tx, b.y + 2, 6, 3); }
 }
 function drawJaggedCavern(x, y, style, sealed, isExit) {
 ctx.fillStyle = "#090c10";
@@ -1887,7 +1765,8 @@ ctx.moveTo(x - 28, y);
 ctx.lineTo(x - 24, y - 24);
 ctx.lineTo(x - 10, y - 42);
 ctx.lineTo(x + 6, y - 46);
-ctx.lineTo(x + 22, y - 28);
+ctx.line
+To(x + 22, y - 28);
 ctx.lineTo(x + 28, y);
 ctx.closePath();
 ctx.fill();
@@ -2023,7 +1902,7 @@ for (let i = 0; i < 40; i++) ctx.fillRect(cameraX + ((i * 197) % canvas.width), 
 }
 if (mountainLayers) {
 for (const layer of mountainLayers) {
-ctx.save(); ctx.globalAlpha = layer.alpha; ctx.beginPath(); ctx.moveTo(layer.left [0].x, layer.left [0].y);
+ctx.save(); ctx.globalAlpha = layer.alpha; ctx.beginPath(); ctx.moveTo(layer.left[0].x, layer.left[0].y);
 for (const pt of layer.left) ctx.lineTo(pt.x, pt.y);
 ctx.lineTo(layer.peakX, layer.peakY);
 for (let i = layer.right.length - 1; i >= 0; i--) ctx.lineTo(layer.right[i].x, layer.right[i].y);
@@ -2154,9 +2033,8 @@ ctx.fillRect(barX - 4, barTop + barH - barH * pRatio, 16, 3);
 }
 }
 function loop() { update(); draw(); requestAnimationFrame(loop); }
-refreshMenuUI(); loop();  
+refreshMenuUI(); loop();
   </script>
 </body>
 </html>
-
 

@@ -2019,5 +2019,307 @@ ctx.fillRect(barX - 4, barTop + barH - barH * pRatio, 16, 3);
 function loop() { update(); draw(); requestAnimationFrame(loop); }
 refreshMenuUI(); loop();
     </script>
+    <script>
+    (function() {
+      ctx.imageSmoothingEnabled = false;
+      const PAL = {
+        K: "#0f172a", W: "#f8fafc", G: "#94a3b8", D: "#475569",
+        P: "#fbcfe8", H: "#fde047", O: "#f97316", R: "#ef4444",
+        B: "#38bdf8", C: "#0284c7", L: "#4ade80", M: "#16a34a",
+        Y: "#facc15", T: "#92400e", U: "#78350f", V: "#a855f7", E: "#10b981"
+      };
+
+      const SPRITES = {
+        "🐮": [
+          "....KK....KK....",
+          "...KHHK..KHHK...",
+          "...KWWKKKKWWK...",
+          "..KWWWWWWWWWWK..",
+          "..KWKKWWWWKKWK..",
+          "..KWKKWWWWKKWK..",
+          "..KWWWWWWWWWWK..",
+          "..KPPPPPPPPPPK..",
+          "..KPPKKPPKKPPK..",
+          "...KKKKKKKKKK...",
+          "...KWWKKKKWWK...",
+          "..KWWWWKKWWWWK..",
+          "..KWWWWWWWWWWK..",
+          "...KWWWWWWWWK...",
+          "....KK....KK....",
+          "................"
+        ],
+        "🍀": [
+          "................",
+          "....LLL..LLL....",
+          "...LLLLLLLLLL...",
+          "...LLMMLLMMLL...",
+          "....LLLLLLLL....",
+          "..LLLL.KK.LLLL..",
+          ".LLLLLKKKKLLLLL.",
+          ".LLMMLLKKLLMMLL.",
+          "..LLLL.KK.LLLL..",
+          "....LLLLLLLL....",
+          "...LLMMLLMMLL...",
+          "...LLLLLLLLLL...",
+          "....LLL..LLL....",
+          ".......KK.......",
+          "......KK........",
+          "................"
+        ],
+        "🧰": [
+          "................",
+          "..KKKKKKKKKKKK..",
+          ".KTTTTTTTTTTTTK.",
+          ".KTUUUUUUUUUUTK.",
+          ".KTTTTTTTTTTTTK.",
+          ".KKKKKKYYKKKKKK.",
+          ".KUUUUUYYUUUUUK.",
+          ".KUUUUUYYUUUUUK.",
+          ".KUUUUUUUUUUUUK.",
+          ".KUUUUUUUUUUUUK.",
+          ".KUUUUUUUUUUUUK.",
+          ".KKKKKKKKKKKKKK.",
+          "................",
+          "................",
+          "................",
+          "................"
+        ],
+        "📭": [
+          "................",
+          "..KKKKKKKKKKKK..",
+          ".KTTTTTTTTTTTTK.",
+          ".KKKKKKKKKKKKKK.",
+          "................",
+          ".KKKKKKKKKKKKKK.",
+          ".KUUUUUUUUUUUUK.",
+          ".KUUUUUUUUUUUUK.",
+          ".KUUUUUUUUUUUUK.",
+          ".KUUUUUUUUUUUUK.",
+          ".KKKKKKKKKKKKKK.",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ],
+        "🐂": [
+          ".KK..........KK.",
+          "KHHK........KHHK",
+          ".KHHKKKKKKKKHHK.",
+          "..KTTTTTTTTTTK..",
+          "..KTTRRTTTTRRK..",
+          "..KTTRRTTTTRRK..",
+          "..KTTTTTTTTTTK..",
+          "..KYYYYYYYYYYK..",
+          "..KYYKKYYKKYYK..",
+          "..KTTTTTTTTTTK..",
+          ".KTTTTTTTTTTTTK.",
+          ".KTTTTTTTTTTTTK.",
+          "..KTTTTTTTTTTK..",
+          "...KKK....KKK...",
+          "................",
+          "................"
+        ],
+        "⛄": [
+          ".....KKKKKK.....",
+          "....KWWWWWWK....",
+          "....KWKWWKWK....",
+          "....KWWOOOWK....",
+          "....KWWWWWWK....",
+          "...KBBBBBBBBK...",
+          "..KWWWWWWWWWWK..",
+          ".KKWWWWKKWWWWKK.",
+          "..KWWWWWWWWWWK..",
+          "..KWWWWKKWWWWK..",
+          ".KWWWWWWWWWWWWK.",
+          ".KWWWWWWWWWWWWK.",
+          "..KWWWWWWWWWWK..",
+          "...KKKKKKKKKK...",
+          "................",
+          "................"
+        ],
+        "🐉": [
+          "..KK........KK..",
+          ".KRRK..KK..KRRK.",
+          "..KRRRRRRRRRRK..",
+          "..KRRYYRRYYRRK..",
+          "..KRRRRRRRRRRK..",
+          ".KROORRRRRROORK.",
+          ".KROOOOOOOOOORK.",
+          "..KRRRRRRRRRRK..",
+          ".KRRRRRRRRRRRRK.",
+          "KRRRRROOOORRRRRK",
+          "KRRRRROOOORRRRRK",
+          ".KRRRRRRRRRRRRK.",
+          "..KRRRRRRRRRRK..",
+          "...KKK....KKK...",
+          "................",
+          "................"
+        ],
+        "👾": [
+          "....KK....KK....",
+          ".....KK..KK.....",
+          "....KKKKKKKK....",
+          "...KKVVVVVVKK...",
+          "..KKVVYYYYVVKK..",
+          ".KKVVVVVVVVVVKK.",
+          ".KVVKKKKKKKKVVK.",
+          ".KVVK.KVVKK.VVK.",
+          "..KKKKKKKKKKKK..",
+          "....KK.KK.KK....",
+          "...KK..KK..KK...",
+          "..KK........KK..",
+          "................",
+          "................",
+          "................",
+          "................"
+        ],
+        "🐐": [
+          "....KK....KK....",
+          "...KGGK..KGGK...",
+          "...KWWWWWWWWK...",
+          "..KWWKKWWKKWWK..",
+          "..KWWWWWWWWWWK..",
+          "...KWWWWWWWWK...",
+          "....KGGGGGGK....",
+          ".....KGGGGK.....",
+          "...KWWWWWWWWK...",
+          "..KWWWWWWWWWWK..",
+          "..KWWWWWWWWWWK..",
+          "...KWWWWWWWWK...",
+          "....KK....KK....",
+          "................",
+          "................",
+          "................"
+        ],
+        "🦅": [
+          "......KKKK......",
+          ".....KWWWWK.....",
+          "....KWKWWKWK....",
+          "....KWYYYYWK....",
+          "KKKKKTTTTTTKKKKK",
+          "KTTTTTTTTTTTTTTK",
+          ".KTTTTTTTTTTTTK.",
+          "..KTTTTTTTTTTK..",
+          "...KTTTTTTTTK...",
+          "....KTTTTTTK....",
+          ".....KYYYYK.....",
+          "......KKKK......",
+          "................",
+          "................",
+          "................",
+          "................"
+        ],
+        "🔥": [
+          ".......KK.......",
+          "......KRRK......",
+          ".....KROORK.....",
+          "....KROOOORK....",
+          "...KROOYYOORK...",
+          "..KROOYYYYOORK..",
+          "..KROYYYYYYORK..",
+          "..KROYYYYYYORK..",
+          "...KROOYYOORK...",
+          "....KROOOORK....",
+          ".....KKKKKK.....",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      };
+
+      const spriteCache = {};
+      function getSpriteCanvas(key) {
+        if (spriteCache[key]) return spriteCache[key];
+        const rows = SPRITES[key];
+        if (!rows) return null;
+        const c = document.createElement("canvas");
+        c.width = 16; c.height = 16;
+        const g = c.getContext("2d");
+        for (let y = 0; y < 16; y++) {
+          const row = rows.at(y) || "";
+          for (let x = 0; x < 16; x++) {
+            const ch = row.charAt(x);
+            if (PAL[ch]) { g.fillStyle = PAL[ch]; g.fillRect(x, y, 1, 1); }
+          }
+        }
+        spriteCache[key] = c;
+        return c;
+      }
+
+      const origFillText = ctx.fillText.bind(ctx);
+      ctx.fillText = function(text, x, y, maxWidth) {
+        const str = String(text);
+        const sp = getSpriteCanvas(str);
+        if (sp) {
+          const m = ctx.font.match(/(\d+)px/);
+          const px = m ? parseInt(m.at(1), 10) : 32;
+          const size = Math.round(px * 1.15);
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(sp, Math.round(x - size / 2), Math.round(y - size * 0.82), size, size);
+          return;
+        }
+        origFillText(text, x, y, maxWidth);
+      };
+
+      const dmgPopups = new Array();
+      function addDmgPopup(x, y, amount, color) {
+        dmgPopups.push({ x, y, text: "-" + amount, color: color || "#fde047", life: 36 });
+      }
+
+      const origDmgEnemy = damageEnemy;
+      damageEnemy = function(en, dmg, knockVx) {
+        addDmgPopup(en.x + 15, en.y - 6, dmg, "#f87171");
+        origDmgEnemy(en, dmg, knockVx);
+      };
+      const origDmgMini = damageMiniBoss;
+      damageMiniBoss = function(mb, dmg) {
+        if (mb.hitFlash <= 0) addDmgPopup(mb.x + 28, mb.y - 10, dmg, "#fb923c");
+        origDmgMini(mb, dmg);
+      };
+      const origDmgBoss = damageBoss;
+      damageBoss = function(dmg, fromNet) {
+        if (boss && boss.hitFlash <= 0) addDmgPopup(boss.x + 32, boss.y - 10, dmg, "#facc15");
+        origDmgBoss(dmg, fromNet);
+      };
+      const origDmgSpace = damageSpaceBoss;
+      damageSpaceBoss = function(dmg, fromNet) {
+        if (spaceBoss && spaceBoss.hitFlash <= 0) addDmgPopup(spaceBoss.x + 36, spaceBoss.y - 10, dmg, "#38bdf8");
+        origDmgSpace(dmg, fromNet);
+      };
+      const origDmgCore = damageCoreBoss;
+      damageCoreBoss = function(dmg, fromNet) {
+        if (coreBoss && coreBoss.hitFlash <= 0) addDmgPopup(coreBoss.x + 36, coreBoss.y - 10, dmg, "#fb923c");
+        origDmgCore(dmg, fromNet);
+      };
+
+      const origDraw = draw;
+      draw = function() {
+        ctx.imageSmoothingEnabled = false;
+        origDraw();
+        if (screenState === "playing" && dmgPopups.length > 0) {
+          const floorScreenY = canvas.height - 90;
+          ctx.save();
+          ctx.translate(-cameraX, floorScreenY - cameraY);
+          ctx.font = "900 15px monospace";
+          ctx.textAlign = "center";
+          for (let i = dmgPopups.length - 1; i >= 0; i--) {
+            const dp = dmgPopups.at(i);
+            dp.y -= 0.75;
+            dp.life--;
+            ctx.globalAlpha = Math.max(0, dp.life / 36);
+            ctx.fillStyle = "#0f172a";
+            origFillText(dp.text, dp.x + 1, dp.y + 1);
+            ctx.fillStyle = dp.color;
+            origFillText(dp.text, dp.x, dp.y);
+            if (dp.life <= 0) dmgPopups.splice(i, 1);
+          }
+          ctx.restore();
+        }
+      };
+    })();
+  </script>
 </body>
 </html>
